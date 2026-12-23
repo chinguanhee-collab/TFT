@@ -153,7 +153,7 @@ export const ITEM_RECIPES: ItemRecipeMeta[] = [
   // Belt recipes
   { id: 'DA_WarmogsArmor', components: [BL, BL], shortStat: 'Massive Max HP', roleTag: 'Tank' },
   { id: 'DA_StrikersFlail', components: [BL, GL], shortStat: 'Crit → +Dmg Amp', roleTag: 'AD' },
-  { id: 'DA_Illbeats19_Emblem', components: [BL, SP], shortStat: '+Illbeats Trait', roleTag: 'Emblem', isEmblem: true },
+  { id: 'DA_IllBeats19_Emblem', components: [BL, SP], shortStat: '+Illbeats Trait', roleTag: 'Emblem', isEmblem: true },
   { id: 'DA_Frontman19_Emblem', components: [BL, PN], shortStat: '+Frontman Trait', roleTag: 'Emblem', isEmblem: true },
 
   // Glove recipes

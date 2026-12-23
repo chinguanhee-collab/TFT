@@ -3,9 +3,9 @@
   "setName": "Prismatic Tour",
   "patch": "19.2b",
   "ddragonVersion": "16.24.1",
-  "updatedAt": "2026-12-23T16:03:58.620Z",
+  "updatedAt": "2026-12-23T17:15:20.105Z",
   "source": "live-metatft+ddragon",
-  "totalGamesAnalyzed": 3051840,
+  "totalGamesAnalyzed": 3061800,
   "champions": {
     "DA_19_Ahri": {
       "id": "DA_19_Ahri",
@@ -1962,7 +1962,7 @@
       "shortStat": "Front Resist / Back Mana",
       "roleTag": "Mana",
       "avgPlace": 3.85,
-      "playCount": 7955932
+      "playCount": 7989662
     },
     "DA_AdaptiveHelm_Radiant": {
       "id": "DA_AdaptiveHelm_Radiant",
@@ -1970,8 +1970,8 @@
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_AdaptiveHelm_Radiant.png",
       "category": "radiant",
       "shortStat": "Radiant Adaptive Helm",
-      "avgPlace": 4.24,
-      "playCount": 93520
+      "avgPlace": 4.23,
+      "playCount": 93957
     },
     "DA_Arcanist19_Emblem": {
       "id": "DA_Arcanist19_Emblem",
@@ -1985,7 +1985,7 @@
       "shortStat": "+Arcanist Trait",
       "roleTag": "Emblem",
       "avgPlace": 4.17,
-      "playCount": 747472
+      "playCount": 749016
     },
     "DA_ArchangelsStaff": {
       "id": "DA_ArchangelsStaff",
@@ -1999,7 +1999,7 @@
       "shortStat": "+20 AP / 5s Scaling",
       "roleTag": "AP",
       "avgPlace": 3.96,
-      "playCount": 7026224
+      "playCount": 7042604
     },
     "DA_ArchangelsStaffRadiant": {
       "id": "DA_ArchangelsStaffRadiant",
@@ -2008,7 +2008,7 @@
       "category": "radiant",
       "shortStat": "Radiant Archangel's Staff",
       "avgPlace": 4.16,
-      "playCount": 85271
+      "playCount": 85548
     },
     "DA_Artifact_AegisOfDawn": {
       "id": "DA_Artifact_AegisOfDawn",
@@ -2017,7 +2017,7 @@
       "category": "artifact",
       "shortStat": "Aegis of Dawn",
       "avgPlace": 4.29,
-      "playCount": 301984
+      "playCount": 302838
     },
     "DA_Artifact_AegisOfDusk": {
       "id": "DA_Artifact_AegisOfDusk",
@@ -2026,7 +2026,7 @@
       "category": "artifact",
       "shortStat": "Aegis of Dusk",
       "avgPlace": 4.42,
-      "playCount": 232045
+      "playCount": 232624
     },
     "DA_Artifact_BlightingJewel": {
       "id": "DA_Artifact_BlightingJewel",
@@ -2035,7 +2035,7 @@
       "category": "artifact",
       "shortStat": "Blighting Jewel",
       "avgPlace": 4.33,
-      "playCount": 318491
+      "playCount": 319077
     },
     "DA_Artifact_CappaJuice": {
       "id": "DA_Artifact_CappaJuice",
@@ -2044,7 +2044,7 @@
       "category": "artifact",
       "shortStat": "Cappa Juice",
       "avgPlace": 4.35,
-      "playCount": 109827
+      "playCount": 110154
     },
     "DA_Artifact_Dawncore": {
       "id": "DA_Artifact_Dawncore",
@@ -2053,7 +2053,7 @@
       "category": "artifact",
       "shortStat": "Dawncore",
       "avgPlace": 4.25,
-      "playCount": 455556
+      "playCount": 456735
     },
     "DA_Artifact_DeathsDefiance": {
       "id": "DA_Artifact_DeathsDefiance",
@@ -2062,7 +2062,7 @@
       "category": "artifact",
       "shortStat": "Death's Defiance",
       "avgPlace": 4.34,
-      "playCount": 215009
+      "playCount": 215577
     },
     "DA_Artifact_EternalPact": {
       "id": "DA_Artifact_EternalPact",
@@ -2071,7 +2071,7 @@
       "category": "artifact",
       "shortStat": "Eternal Pact",
       "avgPlace": 4.17,
-      "playCount": 202434
+      "playCount": 202916
     },
     "DA_Artifact_Fishbones": {
       "id": "DA_Artifact_Fishbones",
@@ -2080,7 +2080,7 @@
       "category": "artifact",
       "shortStat": "Fishbones",
       "avgPlace": 4.28,
-      "playCount": 286229
+      "playCount": 287210
     },
     "DA_Artifact_ForbiddenIdol": {
       "id": "DA_Artifact_ForbiddenIdol",
@@ -2089,7 +2089,7 @@
       "category": "artifact",
       "shortStat": "Forbidden Idol",
       "avgPlace": 4.64,
-      "playCount": 152372
+      "playCount": 152850
     },
     "DA_Artifact_GamblersBlade": {
       "id": "DA_Artifact_GamblersBlade",
@@ -2098,7 +2098,7 @@
       "category": "artifact",
       "shortStat": "Gambler's Blade",
       "avgPlace": 4,
-      "playCount": 1040875
+      "playCount": 1044330
     },
     "DA_Artifact_GoldCollector": {
       "id": "DA_Artifact_GoldCollector",
@@ -2107,7 +2107,7 @@
       "category": "artifact",
       "shortStat": "Gold Collector",
       "avgPlace": 4.04,
-      "playCount": 1236054
+      "playCount": 1239499
     },
     "DA_Artifact_HellfireHatchet": {
       "id": "DA_Artifact_HellfireHatchet",
@@ -2116,7 +2116,7 @@
       "category": "artifact",
       "shortStat": "Hellfire Hatchet",
       "avgPlace": 4.22,
-      "playCount": 199710
+      "playCount": 200276
     },
     "DA_Artifact_HorizonFocus": {
       "id": "DA_Artifact_HorizonFocus",
@@ -2125,7 +2125,7 @@
       "category": "artifact",
       "shortStat": "Horizon Focus",
       "avgPlace": 4.21,
-      "playCount": 144844
+      "playCount": 145263
     },
     "DA_Artifact_Hullcrusher": {
       "id": "DA_Artifact_Hullcrusher",
@@ -2134,7 +2134,7 @@
       "category": "artifact",
       "shortStat": "Hullcrusher",
       "avgPlace": 4.31,
-      "playCount": 206829
+      "playCount": 207317
     },
     "DA_Artifact_InfinityForce": {
       "id": "DA_Artifact_InfinityForce",
@@ -2143,7 +2143,7 @@
       "category": "artifact",
       "shortStat": "Infinity Force",
       "avgPlace": 4.17,
-      "playCount": 438609
+      "playCount": 439542
     },
     "DA_Artifact_LichBane": {
       "id": "DA_Artifact_LichBane",
@@ -2152,7 +2152,7 @@
       "category": "artifact",
       "shortStat": "Lich Bane",
       "avgPlace": 4.14,
-      "playCount": 266975
+      "playCount": 267560
     },
     "DA_Artifact_LightshieldCrest": {
       "id": "DA_Artifact_LightshieldCrest",
@@ -2161,7 +2161,7 @@
       "category": "artifact",
       "shortStat": "Lightshield Crest",
       "avgPlace": 4.12,
-      "playCount": 337635
+      "playCount": 338582
     },
     "DA_Artifact_LudensTempest": {
       "id": "DA_Artifact_LudensTempest",
@@ -2170,7 +2170,7 @@
       "category": "artifact",
       "shortStat": "Luden's Tempest",
       "avgPlace": 4.4,
-      "playCount": 238251
+      "playCount": 238898
     },
     "DA_Artifact_Manazane": {
       "id": "DA_Artifact_Manazane",
@@ -2179,7 +2179,7 @@
       "category": "artifact",
       "shortStat": "Manazane",
       "avgPlace": 4.36,
-      "playCount": 351269
+      "playCount": 352200
     },
     "DA_Artifact_Mittens": {
       "id": "DA_Artifact_Mittens",
@@ -2188,7 +2188,7 @@
       "category": "artifact",
       "shortStat": "Mittens",
       "avgPlace": 4.24,
-      "playCount": 208870
+      "playCount": 209391
     },
     "DA_Artifact_MogulsMail": {
       "id": "DA_Artifact_MogulsMail",
@@ -2197,7 +2197,7 @@
       "category": "artifact",
       "shortStat": "Mogul's Mail",
       "avgPlace": 4.26,
-      "playCount": 1112121
+      "playCount": 1114805
     },
     "DA_Artifact_NavoriFlickerblade": {
       "id": "DA_Artifact_NavoriFlickerblade",
@@ -2206,7 +2206,7 @@
       "category": "artifact",
       "shortStat": "Flickerblades",
       "avgPlace": 4.26,
-      "playCount": 452463
+      "playCount": 453752
     },
     "DA_Artifact_RapidFireCannon": {
       "id": "DA_Artifact_RapidFireCannon",
@@ -2215,7 +2215,7 @@
       "category": "artifact",
       "shortStat": "Rapid Firecannon",
       "avgPlace": 4.42,
-      "playCount": 257848
+      "playCount": 258552
     },
     "DA_Artifact_SeekersArmguard": {
       "id": "DA_Artifact_SeekersArmguard",
@@ -2224,7 +2224,7 @@
       "category": "artifact",
       "shortStat": "Seeker's Armguard",
       "avgPlace": 4.29,
-      "playCount": 257054
+      "playCount": 257654
     },
     "DA_Artifact_SilvermereDawn": {
       "id": "DA_Artifact_SilvermereDawn",
@@ -2233,7 +2233,7 @@
       "category": "artifact",
       "shortStat": "Silvermere Dawn",
       "avgPlace": 4.3,
-      "playCount": 167580
+      "playCount": 168341
     },
     "DA_Artifact_StatikkShiv": {
       "id": "DA_Artifact_StatikkShiv",
@@ -2242,7 +2242,7 @@
       "category": "artifact",
       "shortStat": "Statikk Shiv",
       "avgPlace": 4.23,
-      "playCount": 238224
+      "playCount": 238764
     },
     "DA_Artifact_TheIndomitable": {
       "id": "DA_Artifact_TheIndomitable",
@@ -2251,7 +2251,7 @@
       "category": "artifact",
       "shortStat": "The Indomitable",
       "avgPlace": 4.21,
-      "playCount": 354410
+      "playCount": 355041
     },
     "DA_Artifact_TitanicHydra": {
       "id": "DA_Artifact_TitanicHydra",
@@ -2260,7 +2260,7 @@
       "category": "artifact",
       "shortStat": "Titanic Hydra",
       "avgPlace": 3.97,
-      "playCount": 243242
+      "playCount": 244164
     },
     "DA_Artifact_VoidGauntlet": {
       "id": "DA_Artifact_VoidGauntlet",
@@ -2269,7 +2269,7 @@
       "category": "artifact",
       "shortStat": "Void Gauntlet",
       "avgPlace": 4.37,
-      "playCount": 182809
+      "playCount": 183284
     },
     "DA_Artifact_WitsEnd": {
       "id": "DA_Artifact_WitsEnd",
@@ -2278,7 +2278,7 @@
       "category": "artifact",
       "shortStat": "Wit's End",
       "avgPlace": 4.16,
-      "playCount": 225281
+      "playCount": 225663
     },
     "DA_Artifact_ZhonyasParadox": {
       "id": "DA_Artifact_ZhonyasParadox",
@@ -2287,7 +2287,7 @@
       "category": "artifact",
       "shortStat": "Zhonya's Paradox",
       "avgPlace": 4.08,
-      "playCount": 171702
+      "playCount": 172107
     },
     "DA_Bard19_UniqueItem": {
       "id": "DA_Bard19_UniqueItem",
@@ -2296,7 +2296,7 @@
       "category": "other",
       "shortStat": "Bard's Horn of the Traveler",
       "avgPlace": 5.38,
-      "playCount": 1026626
+      "playCount": 1026815
     },
     "DA_Bloodthirster": {
       "id": "DA_Bloodthirster",
@@ -2310,7 +2310,7 @@
       "shortStat": "Omnivamp • 40% Shield",
       "roleTag": "Bruiser",
       "avgPlace": 4.01,
-      "playCount": 12903794
+      "playCount": 12927996
     },
     "DA_BloodthirsterRadiant": {
       "id": "DA_BloodthirsterRadiant",
@@ -2319,7 +2319,7 @@
       "category": "radiant",
       "shortStat": "Radiant Bloodthirster",
       "avgPlace": 4.09,
-      "playCount": 186183
+      "playCount": 186521
     },
     "DA_BlueBuff": {
       "id": "DA_BlueBuff",
@@ -2333,7 +2333,7 @@
       "shortStat": "Max Mana & Regen",
       "roleTag": "Mana",
       "avgPlace": 4,
-      "playCount": 10090616
+      "playCount": 10112944
     },
     "DA_BlueBuffRadiant": {
       "id": "DA_BlueBuffRadiant",
@@ -2342,7 +2342,7 @@
       "category": "radiant",
       "shortStat": "Radiant Blue Buff",
       "avgPlace": 4.04,
-      "playCount": 210305
+      "playCount": 210770
     },
     "DA_Bodyguard19_Emblem": {
       "id": "DA_Bodyguard19_Emblem",
@@ -2356,7 +2356,7 @@
       "shortStat": "+Bodyguard Trait",
       "roleTag": "Emblem",
       "avgPlace": 3.82,
-      "playCount": 1121991
+      "playCount": 1125393
     },
     "DA_BrambleVest": {
       "id": "DA_BrambleVest",
@@ -2370,7 +2370,7 @@
       "shortStat": "Armor • Crit Resist",
       "roleTag": "Tank",
       "avgPlace": 3.83,
-      "playCount": 5048549
+      "playCount": 5060991
     },
     "DA_BrambleVestRadiant": {
       "id": "DA_BrambleVestRadiant",
@@ -2379,7 +2379,7 @@
       "category": "radiant",
       "shortStat": "Radiant Bramble Vest",
       "avgPlace": 4.06,
-      "playCount": 44789
+      "playCount": 44896
     },
     "DA_ChaliceOfPower": {
       "id": "DA_ChaliceOfPower",
@@ -2387,8 +2387,8 @@
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ChaliceOfPower.png",
       "category": "other",
       "shortStat": "Chalice of Power",
-      "avgPlace": 4.41,
-      "playCount": 70664
+      "avgPlace": 4.42,
+      "playCount": 67618
     },
     "DA_Choreographer19_Emblem": {
       "id": "DA_Choreographer19_Emblem",
@@ -2397,7 +2397,7 @@
       "category": "emblem",
       "shortStat": "Choreographer Emblem",
       "avgPlace": 3.68,
-      "playCount": 813233
+      "playCount": 815645
     },
     "DA_Component_BFSword": {
       "id": "DA_Component_BFSword",
@@ -2406,7 +2406,7 @@
       "category": "component",
       "shortStat": "B.F. Sword",
       "avgPlace": 4.84,
-      "playCount": 2724979
+      "playCount": 2732000
     },
     "DA_Component_ChainVest": {
       "id": "DA_Component_ChainVest",
@@ -2415,7 +2415,7 @@
       "category": "component",
       "shortStat": "Chain Vest",
       "avgPlace": 4.72,
-      "playCount": 2643351
+      "playCount": 2649807
     },
     "DA_Component_FryingPan": {
       "id": "DA_Component_FryingPan",
@@ -2424,7 +2424,7 @@
       "category": "component",
       "shortStat": "Frying Pan",
       "avgPlace": 4.85,
-      "playCount": 128557
+      "playCount": 128929
     },
     "DA_Component_GiantsBelt": {
       "id": "DA_Component_GiantsBelt",
@@ -2433,7 +2433,7 @@
       "category": "component",
       "shortStat": "Giant's Belt",
       "avgPlace": 4.79,
-      "playCount": 3632098
+      "playCount": 3640292
     },
     "DA_Component_NeedlesslyLargeRod": {
       "id": "DA_Component_NeedlesslyLargeRod",
@@ -2442,7 +2442,7 @@
       "category": "component",
       "shortStat": "Needlessly Large Rod",
       "avgPlace": 4.79,
-      "playCount": 2880396
+      "playCount": 2886835
     },
     "DA_Component_NegatronCloak": {
       "id": "DA_Component_NegatronCloak",
@@ -2451,7 +2451,7 @@
       "category": "component",
       "shortStat": "Negatron Cloak",
       "avgPlace": 4.75,
-      "playCount": 2547735
+      "playCount": 2554070
     },
     "DA_Component_RecurveBow": {
       "id": "DA_Component_RecurveBow",
@@ -2460,7 +2460,7 @@
       "category": "component",
       "shortStat": "Recurve Bow",
       "avgPlace": 4.75,
-      "playCount": 2883137
+      "playCount": 2890190
     },
     "DA_Component_SparringGloves": {
       "id": "DA_Component_SparringGloves",
@@ -2469,7 +2469,7 @@
       "category": "component",
       "shortStat": "Sparring Gloves",
       "avgPlace": 4.75,
-      "playCount": 2319547
+      "playCount": 2325223
     },
     "DA_Component_Spatula": {
       "id": "DA_Component_Spatula",
@@ -2478,7 +2478,7 @@
       "category": "component",
       "shortStat": "Spatula",
       "avgPlace": 4.89,
-      "playCount": 180703
+      "playCount": 181168
     },
     "DA_Component_TearOfTheGoddess": {
       "id": "DA_Component_TearOfTheGoddess",
@@ -2487,7 +2487,7 @@
       "category": "component",
       "shortStat": "Tear Of The Goddess",
       "avgPlace": 4.75,
-      "playCount": 2641098
+      "playCount": 2647105
     },
     "DA_Consumable_ChampionDuplicator": {
       "id": "DA_Consumable_ChampionDuplicator",
@@ -2529,7 +2529,7 @@
       "shortStat": "Start Shield → +AP",
       "roleTag": "Tank",
       "avgPlace": 3.96,
-      "playCount": 12814201
+      "playCount": 12845924
     },
     "DA_CrownguardRadiant": {
       "id": "DA_CrownguardRadiant",
@@ -2538,7 +2538,7 @@
       "category": "radiant",
       "shortStat": "Radiant Crownguard",
       "avgPlace": 4.61,
-      "playCount": 80222
+      "playCount": 80393
     },
     "DA_Deathblade": {
       "id": "DA_Deathblade",
@@ -2552,7 +2552,7 @@
       "shortStat": "+AD% • Flat Damage",
       "roleTag": "AD",
       "avgPlace": 3.99,
-      "playCount": 9014889
+      "playCount": 9039093
     },
     "DA_DeathbladeRadiant": {
       "id": "DA_DeathbladeRadiant",
@@ -2561,7 +2561,7 @@
       "category": "radiant",
       "shortStat": "Radiant Deathblade",
       "avgPlace": 4.14,
-      "playCount": 248947
+      "playCount": 249781
     },
     "DA_DemonVision19_Emblem": {
       "id": "DA_DemonVision19_Emblem",
@@ -2575,7 +2575,7 @@
       "shortStat": "+Rock Trait",
       "roleTag": "Emblem",
       "avgPlace": 4.03,
-      "playCount": 932608
+      "playCount": 935090
     },
     "DA_DragonsClaw": {
       "id": "DA_DragonsClaw",
@@ -2589,7 +2589,7 @@
       "shortStat": "High MR + % Max HP Heal",
       "roleTag": "Tank",
       "avgPlace": 3.98,
-      "playCount": 7009453
+      "playCount": 7023629
     },
     "DA_DragonsClawRadiant": {
       "id": "DA_DragonsClawRadiant",
@@ -2598,7 +2598,7 @@
       "category": "radiant",
       "shortStat": "Radiant Dragon's Claw",
       "avgPlace": 4.22,
-      "playCount": 67468
+      "playCount": 67562
     },
     "DA_EdgeOfNight": {
       "id": "DA_EdgeOfNight",
@@ -2612,7 +2612,7 @@
       "shortStat": "Stealth @ 60% HP",
       "roleTag": "Bruiser",
       "avgPlace": 3.88,
-      "playCount": 9221188
+      "playCount": 9244431
     },
     "DA_EdgeOfNightRadiant": {
       "id": "DA_EdgeOfNightRadiant",
@@ -2621,7 +2621,7 @@
       "category": "radiant",
       "shortStat": "Radiant Edge of Night",
       "avgPlace": 3.91,
-      "playCount": 131250
+      "playCount": 131517
     },
     "DA_Evenshroud": {
       "id": "DA_Evenshroud",
@@ -2635,7 +2635,7 @@
       "shortStat": "Nearby Armor Sunder",
       "roleTag": "Util",
       "avgPlace": 3.85,
-      "playCount": 6784987
+      "playCount": 6807111
     },
     "DA_EvenshroudRadiant": {
       "id": "DA_EvenshroudRadiant",
@@ -2644,7 +2644,7 @@
       "category": "radiant",
       "shortStat": "Radiant Evenshroud",
       "avgPlace": 4.07,
-      "playCount": 25758
+      "playCount": 25837
     },
     "DA_Frontman19_Emblem": {
       "id": "DA_Frontman19_Emblem",
@@ -2658,7 +2658,7 @@
       "shortStat": "+Frontman Trait",
       "roleTag": "Emblem",
       "avgPlace": 3.89,
-      "playCount": 992404
+      "playCount": 995499
     },
     "DA_GargoyleStoneplate": {
       "id": "DA_GargoyleStoneplate",
@@ -2672,7 +2672,7 @@
       "shortStat": "+Resist per Attacker",
       "roleTag": "Tank",
       "avgPlace": 4.21,
-      "playCount": 40878971
+      "playCount": 40967184
     },
     "DA_GargoyleStoneplate_Radiant": {
       "id": "DA_GargoyleStoneplate_Radiant",
@@ -2681,7 +2681,7 @@
       "category": "radiant",
       "shortStat": "Radiant Gargoyle Stoneplate",
       "avgPlace": 4.23,
-      "playCount": 340310
+      "playCount": 341094
     },
     "DA_GiantSlayer": {
       "id": "DA_GiantSlayer",
@@ -2695,7 +2695,7 @@
       "shortStat": "+Dmg Amp vs Tanks",
       "roleTag": "AD",
       "avgPlace": 3.95,
-      "playCount": 10294607
+      "playCount": 10319313
     },
     "DA_GiantSlayer_Radiant": {
       "id": "DA_GiantSlayer_Radiant",
@@ -2703,8 +2703,8 @@
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GiantSlayer_Radiant.png",
       "category": "radiant",
       "shortStat": "Radiant Giant Slayer",
-      "avgPlace": 3.95,
-      "playCount": 222246
+      "avgPlace": 3.94,
+      "playCount": 222775
     },
     "DA_GuinsoosRageblade": {
       "id": "DA_GuinsoosRageblade",
@@ -2718,7 +2718,7 @@
       "shortStat": "+7% AS / sec",
       "roleTag": "AD",
       "avgPlace": 4.25,
-      "playCount": 27573602
+      "playCount": 27650618
     },
     "DA_GuinsoosRagebladeRadiant": {
       "id": "DA_GuinsoosRagebladeRadiant",
@@ -2727,7 +2727,7 @@
       "category": "radiant",
       "shortStat": "Radiant Guinsoo's Rageblade",
       "avgPlace": 4.04,
-      "playCount": 431556
+      "playCount": 432760
     },
     "DA_HandOfJustice": {
       "id": "DA_HandOfJustice",
@@ -2741,7 +2741,7 @@
       "shortStat": "Crit + Omnivamp + Dmg",
       "roleTag": "Bruiser",
       "avgPlace": 3.96,
-      "playCount": 13520961
+      "playCount": 13560206
     },
     "DA_HandOfJusticeRadiant": {
       "id": "DA_HandOfJusticeRadiant",
@@ -2750,7 +2750,7 @@
       "category": "radiant",
       "shortStat": "Radiant Hand of Justice",
       "avgPlace": 3.84,
-      "playCount": 304439
+      "playCount": 305511
     },
     "DA_Heartsteel19_Emblem": {
       "id": "DA_Heartsteel19_Emblem",
@@ -2764,7 +2764,7 @@
       "shortStat": "+Heartsteel Trait",
       "roleTag": "Emblem",
       "avgPlace": 4.18,
-      "playCount": 1196016
+      "playCount": 1200444
     },
     "DA_Heartsteel19_PrismaticQuestItem": {
       "id": "DA_Heartsteel19_PrismaticQuestItem",
@@ -2780,7 +2780,7 @@
       "category": "other",
       "shortStat": "Scroll of The Beast",
       "avgPlace": 3.46,
-      "playCount": 743240
+      "playCount": 744840
     },
     "DA_Heavenscale19_HeavenlyPrayer": {
       "id": "DA_Heavenscale19_HeavenlyPrayer",
@@ -2789,7 +2789,7 @@
       "category": "other",
       "shortStat": "Scroll of Heavenly Prayer",
       "avgPlace": 3.19,
-      "playCount": 515040
+      "playCount": 516633
     },
     "DA_HextechGunblade": {
       "id": "DA_HextechGunblade",
@@ -2803,7 +2803,7 @@
       "shortStat": "Omnivamp • Ally Heal",
       "roleTag": "AP",
       "avgPlace": 3.93,
-      "playCount": 6340945
+      "playCount": 6356334
     },
     "DA_HextechGunbladeRadiant": {
       "id": "DA_HextechGunbladeRadiant",
@@ -2812,7 +2812,7 @@
       "category": "radiant",
       "shortStat": "Radiant Hextech Gunblade",
       "avgPlace": 4.05,
-      "playCount": 71290
+      "playCount": 71423
     },
     "DA_Hitmaker19_Emblem": {
       "id": "DA_Hitmaker19_Emblem",
@@ -2825,17 +2825,22 @@
       ],
       "shortStat": "+Hitmaker Trait",
       "roleTag": "Emblem",
-      "avgPlace": 3.47,
-      "playCount": 1290222
+      "avgPlace": 3.46,
+      "playCount": 1295944
     },
     "DA_IllBeats19_Emblem": {
       "id": "DA_IllBeats19_Emblem",
       "name": "IllBeats Emblem",
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_IllBeats19_Emblem.png",
       "category": "emblem",
-      "shortStat": "IllBeats Emblem",
+      "recipe": [
+        "DA_Component_GiantsBelt",
+        "DA_Component_Spatula"
+      ],
+      "shortStat": "+Illbeats Trait",
+      "roleTag": "Emblem",
       "avgPlace": 3.92,
-      "playCount": 1211093
+      "playCount": 1215393
     },
     "DA_InfinityEdge": {
       "id": "DA_InfinityEdge",
@@ -2849,7 +2854,7 @@
       "shortStat": "AD • Ability Crit",
       "roleTag": "AD",
       "avgPlace": 4.18,
-      "playCount": 20743536
+      "playCount": 20800167
     },
     "DA_InfinityEdgeRadiant": {
       "id": "DA_InfinityEdgeRadiant",
@@ -2858,7 +2863,7 @@
       "category": "radiant",
       "shortStat": "Radiant Infinity Edge",
       "avgPlace": 3.91,
-      "playCount": 394449
+      "playCount": 395598
     },
     "DA_IonicSpark": {
       "id": "DA_IonicSpark",
@@ -2872,7 +2877,7 @@
       "shortStat": "Nearby MR Shred + Zap",
       "roleTag": "Util",
       "avgPlace": 3.75,
-      "playCount": 4921408
+      "playCount": 4932266
     },
     "DA_IonicSpark19_Emblem": {
       "id": "DA_IonicSpark19_Emblem",
@@ -2886,7 +2891,7 @@
       "shortStat": "+Ionic Spark Trait",
       "roleTag": "Emblem",
       "avgPlace": 4.18,
-      "playCount": 914459
+      "playCount": 916715
     },
     "DA_IonicSpark19_GreaterEncore": {
       "id": "DA_IonicSpark19_GreaterEncore",
@@ -2979,7 +2984,7 @@
       "category": "radiant",
       "shortStat": "Radiant Ionic Spark",
       "avgPlace": 3.93,
-      "playCount": 33114
+      "playCount": 33208
     },
     "DA_Item_Artifact_TalismanOfAscension": {
       "id": "DA_Item_Artifact_TalismanOfAscension",
@@ -2988,7 +2993,7 @@
       "category": "artifact",
       "shortStat": "Talisman of Ascension",
       "avgPlace": 4.24,
-      "playCount": 260397
+      "playCount": 261240
     },
     "DA_Jazz19_Emblem": {
       "id": "DA_Jazz19_Emblem",
@@ -2997,7 +3002,7 @@
       "category": "emblem",
       "shortStat": "Jazz Emblem",
       "avgPlace": 4.31,
-      "playCount": 623691
+      "playCount": 625580
     },
     "DA_JeweledGauntlet": {
       "id": "DA_JeweledGauntlet",
@@ -3011,7 +3016,7 @@
       "shortStat": "AP • Ability Crit",
       "roleTag": "AP",
       "avgPlace": 4.13,
-      "playCount": 20626692
+      "playCount": 20664405
     },
     "DA_JeweledGauntletRadiant": {
       "id": "DA_JeweledGauntletRadiant",
@@ -3020,7 +3025,7 @@
       "category": "radiant",
       "shortStat": "Radiant Jeweled Gauntlet",
       "avgPlace": 4.09,
-      "playCount": 310397
+      "playCount": 310908
     },
     "DA_Juggernaut19_Emblem": {
       "id": "DA_Juggernaut19_Emblem",
@@ -3029,7 +3034,7 @@
       "category": "emblem",
       "shortStat": "Juggernaut Emblem",
       "avgPlace": 3.81,
-      "playCount": 750628
+      "playCount": 752599
     },
     "DA_KDA19_Emblem": {
       "id": "DA_KDA19_Emblem",
@@ -3043,7 +3048,7 @@
       "shortStat": "+K/DA Trait",
       "roleTag": "Emblem",
       "avgPlace": 4.34,
-      "playCount": 1139699
+      "playCount": 1141990
     },
     "DA_KDA19_PrismaticQuestItem": {
       "id": "DA_KDA19_PrismaticQuestItem",
@@ -3064,7 +3069,7 @@
       "shortStat": "Stack AD on Hit • MR",
       "roleTag": "AD",
       "avgPlace": 4.05,
-      "playCount": 6397606
+      "playCount": 6416010
     },
     "DA_KrakensFury_Radiant": {
       "id": "DA_KrakensFury_Radiant",
@@ -3073,7 +3078,7 @@
       "category": "radiant",
       "shortStat": "Radiant Kraken's Fury",
       "avgPlace": 4.06,
-      "playCount": 108009
+      "playCount": 108350
     },
     "DA_LastWhisper": {
       "id": "DA_LastWhisper",
@@ -3087,7 +3092,7 @@
       "shortStat": "30% Armor Sunder",
       "roleTag": "Util",
       "avgPlace": 4.07,
-      "playCount": 12987258
+      "playCount": 13019378
     },
     "DA_LastWhisperRadiant": {
       "id": "DA_LastWhisperRadiant",
@@ -3096,7 +3101,7 @@
       "category": "radiant",
       "shortStat": "Radiant Last Whisper",
       "avgPlace": 4.03,
-      "playCount": 121714
+      "playCount": 121983
     },
     "DA_LuckyItemChest": {
       "id": "DA_LuckyItemChest",
@@ -3124,7 +3129,7 @@
       "shortStat": "Ability Burn & Wound",
       "roleTag": "Util",
       "avgPlace": 3.91,
-      "playCount": 12042636
+      "playCount": 12068728
     },
     "DA_MorellonomiconRadiant": {
       "id": "DA_MorellonomiconRadiant",
@@ -3133,7 +3138,7 @@
       "category": "radiant",
       "shortStat": "Radiant Morellonomicon",
       "avgPlace": 4.11,
-      "playCount": 74476
+      "playCount": 74615
     },
     "DA_Mosher19_Emblem": {
       "id": "DA_Mosher19_Emblem",
@@ -3147,7 +3152,7 @@
       "shortStat": "+Slayer Trait",
       "roleTag": "Emblem",
       "avgPlace": 3.43,
-      "playCount": 1708070
+      "playCount": 1715210
     },
     "DA_NashorsTooth": {
       "id": "DA_NashorsTooth",
@@ -3161,7 +3166,7 @@
       "shortStat": "+AS • Mana on Crit",
       "roleTag": "AP",
       "avgPlace": 3.88,
-      "playCount": 5323010
+      "playCount": 5336036
     },
     "DA_NashorsToothRadiant": {
       "id": "DA_NashorsToothRadiant",
@@ -3170,7 +3175,7 @@
       "category": "radiant",
       "shortStat": "Radiant Nashor's Tooth",
       "avgPlace": 4.27,
-      "playCount": 62194
+      "playCount": 62347
     },
     "DA_Oceansong19_Emblem": {
       "id": "DA_Oceansong19_Emblem",
@@ -3179,7 +3184,7 @@
       "category": "emblem",
       "shortStat": "Beach Pop Emblem",
       "avgPlace": 4.01,
-      "playCount": 971985
+      "playCount": 974081
     },
     "DA_Pentakill19_Emblem": {
       "id": "DA_Pentakill19_Emblem",
@@ -3193,7 +3198,7 @@
       "shortStat": "+Pentakill Trait",
       "roleTag": "Emblem",
       "avgPlace": 3.91,
-      "playCount": 1287547
+      "playCount": 1289827
     },
     "DA_Pentakill19_PrismaticQuestItem": {
       "id": "DA_Pentakill19_PrismaticQuestItem",
@@ -3214,7 +3219,7 @@
       "shortStat": "Start Mana + Shield",
       "roleTag": "Tank",
       "avgPlace": 3.97,
-      "playCount": 9971820
+      "playCount": 9998708
     },
     "DA_ProtectorsVowRadiant": {
       "id": "DA_ProtectorsVowRadiant",
@@ -3223,7 +3228,7 @@
       "category": "radiant",
       "shortStat": "Radiant Protector's Vow",
       "avgPlace": 4.33,
-      "playCount": 87628
+      "playCount": 87906
     },
     "DA_Quicksilver": {
       "id": "DA_Quicksilver",
@@ -3237,7 +3242,7 @@
       "shortStat": "CC Immune + Stacking AS",
       "roleTag": "Bruiser",
       "avgPlace": 3.77,
-      "playCount": 2738049
+      "playCount": 2743407
     },
     "DA_QuicksilverRadiant": {
       "id": "DA_QuicksilverRadiant",
@@ -3246,7 +3251,7 @@
       "category": "radiant",
       "shortStat": "Radiant Quicksilver",
       "avgPlace": 4.25,
-      "playCount": 31725
+      "playCount": 31796
     },
     "DA_RabadonsDeathcap": {
       "id": "DA_RabadonsDeathcap",
@@ -3260,7 +3265,7 @@
       "shortStat": "Pure +AP% Amp",
       "roleTag": "AP",
       "avgPlace": 3.95,
-      "playCount": 9602949
+      "playCount": 9623778
     },
     "DA_RabadonsDeathcap_Radiant": {
       "id": "DA_RabadonsDeathcap_Radiant",
@@ -3269,7 +3274,7 @@
       "category": "radiant",
       "shortStat": "Radiant Rabadon's Deathcap",
       "avgPlace": 4.09,
-      "playCount": 248291
+      "playCount": 248793
     },
     "DA_RadiantLuckyItemChest": {
       "id": "DA_RadiantLuckyItemChest",
@@ -3285,7 +3290,7 @@
       "category": "other",
       "shortStat": "Randuin's Omen",
       "avgPlace": 4.53,
-      "playCount": 99421
+      "playCount": 95499
     },
     "DA_RedBuff": {
       "id": "DA_RedBuff",
@@ -3299,7 +3304,7 @@
       "shortStat": "+AS • Burn & Wound",
       "roleTag": "Util",
       "avgPlace": 3.93,
-      "playCount": 7863898
+      "playCount": 7880958
     },
     "DA_RedBuffRadiant": {
       "id": "DA_RedBuffRadiant",
@@ -3308,7 +3313,7 @@
       "category": "radiant",
       "shortStat": "Radiant Red Buff",
       "avgPlace": 4.07,
-      "playCount": 78611
+      "playCount": 78830
     },
     "DA_Reforger": {
       "id": "DA_Reforger",
@@ -3329,7 +3334,7 @@
       "shortStat": "+Renegade Trait",
       "roleTag": "Emblem",
       "avgPlace": 4.03,
-      "playCount": 1146273
+      "playCount": 1149328
     },
     "DA_ScissorSalvager": {
       "id": "DA_ScissorSalvager",
@@ -3350,7 +3355,7 @@
       "shortStat": "+5 Mana on Attack",
       "roleTag": "Mana",
       "avgPlace": 4.13,
-      "playCount": 24506300
+      "playCount": 24552479
     },
     "DA_SpearOfShojinRadiant": {
       "id": "DA_SpearOfShojinRadiant",
@@ -3359,7 +3364,7 @@
       "category": "radiant",
       "shortStat": "Radiant Spear of Shojin",
       "avgPlace": 4.1,
-      "playCount": 282083
+      "playCount": 282566
     },
     "DA_SpiritVisage": {
       "id": "DA_SpiritVisage",
@@ -3373,7 +3378,7 @@
       "shortStat": "Durability + HP Regen",
       "roleTag": "Tank",
       "avgPlace": 4.08,
-      "playCount": 23068926
+      "playCount": 23124137
     },
     "DA_SpiritVisage_Radiant": {
       "id": "DA_SpiritVisage_Radiant",
@@ -3382,7 +3387,7 @@
       "category": "radiant",
       "shortStat": "Radiant Spirit Visage",
       "avgPlace": 4.12,
-      "playCount": 270167
+      "playCount": 270728
     },
     "DA_SteadfastHeart": {
       "id": "DA_SteadfastHeart",
@@ -3396,7 +3401,7 @@
       "shortStat": "Damage Reduction",
       "roleTag": "Tank",
       "avgPlace": 3.83,
-      "playCount": 5619606
+      "playCount": 5633487
     },
     "DA_SteadfastHeartRadiant": {
       "id": "DA_SteadfastHeartRadiant",
@@ -3405,7 +3410,7 @@
       "category": "radiant",
       "shortStat": "Radiant Steadfast Heart",
       "avgPlace": 4.37,
-      "playCount": 41808
+      "playCount": 41947
     },
     "DA_SteraksGage": {
       "id": "DA_SteraksGage",
@@ -3419,7 +3424,7 @@
       "shortStat": "Big Shield @ 60% HP",
       "roleTag": "Bruiser",
       "avgPlace": 3.86,
-      "playCount": 8952623
+      "playCount": 8973814
     },
     "DA_SteraksGageRadiant": {
       "id": "DA_SteraksGageRadiant",
@@ -3428,7 +3433,7 @@
       "category": "radiant",
       "shortStat": "Radiant Sterak's Gage",
       "avgPlace": 3.72,
-      "playCount": 104244
+      "playCount": 104535
     },
     "DA_StrikersFlail": {
       "id": "DA_StrikersFlail",
@@ -3442,7 +3447,7 @@
       "shortStat": "Crit → +Dmg Amp",
       "roleTag": "AD",
       "avgPlace": 3.92,
-      "playCount": 9578282
+      "playCount": 9597394
     },
     "DA_StrikersFlailRadiant": {
       "id": "DA_StrikersFlailRadiant",
@@ -3451,7 +3456,7 @@
       "category": "radiant",
       "shortStat": "Radiant Striker's Flail",
       "avgPlace": 3.95,
-      "playCount": 213572
+      "playCount": 214207
     },
     "DA_SunfireCape": {
       "id": "DA_SunfireCape",
@@ -3465,7 +3470,7 @@
       "shortStat": "Frontline Burn & Wound",
       "roleTag": "Util",
       "avgPlace": 3.96,
-      "playCount": 10899061
+      "playCount": 10926184
     },
     "DA_SunfireCape_Radiant": {
       "id": "DA_SunfireCape_Radiant",
@@ -3474,7 +3479,7 @@
       "category": "radiant",
       "shortStat": "Radiant Sunfire Cape",
       "avgPlace": 4.1,
-      "playCount": 55082
+      "playCount": 55236
     },
     "DA_Swiftstriker19_Emblem": {
       "id": "DA_Swiftstriker19_Emblem",
@@ -3488,7 +3493,7 @@
       "shortStat": "+Swiftstriker Trait",
       "roleTag": "Emblem",
       "avgPlace": 3.85,
-      "playCount": 1277268
+      "playCount": 1279375
     },
     "DA_TacticiansCape": {
       "id": "DA_TacticiansCape",
@@ -3502,7 +3507,7 @@
       "shortStat": "+1 Team Size",
       "roleTag": "Util",
       "avgPlace": 4,
-      "playCount": 474746
+      "playCount": 475991
     },
     "DA_TacticiansCrown": {
       "id": "DA_TacticiansCrown",
@@ -3516,7 +3521,7 @@
       "shortStat": "+1 Team Size",
       "roleTag": "Util",
       "avgPlace": 3.64,
-      "playCount": 1247481
+      "playCount": 1250328
     },
     "DA_TacticiansShield": {
       "id": "DA_TacticiansShield",
@@ -3530,7 +3535,7 @@
       "shortStat": "+1 Team Size",
       "roleTag": "Util",
       "avgPlace": 3.59,
-      "playCount": 135151
+      "playCount": 135491
     },
     "DA_ThiefsGloves": {
       "id": "DA_ThiefsGloves",
@@ -3544,7 +3549,7 @@
       "shortStat": "2 Random Items / Round",
       "roleTag": "Util",
       "avgPlace": 3.74,
-      "playCount": 15285136
+      "playCount": 15320078
     },
     "DA_ThiefsGlovesRadiant": {
       "id": "DA_ThiefsGlovesRadiant",
@@ -3553,7 +3558,7 @@
       "category": "radiant",
       "shortStat": "Radiant Thief's Gloves",
       "avgPlace": 3.96,
-      "playCount": 572215
+      "playCount": 573598
     },
     "DA_TitansResolve": {
       "id": "DA_TitansResolve",
@@ -3567,7 +3572,7 @@
       "shortStat": "Stack AD/AP/Resist",
       "roleTag": "Bruiser",
       "avgPlace": 3.96,
-      "playCount": 9781115
+      "playCount": 9799149
     },
     "DA_TitansResolve_Radiant": {
       "id": "DA_TitansResolve_Radiant",
@@ -3576,7 +3581,7 @@
       "category": "radiant",
       "shortStat": "Radiant Titan's Resolve",
       "avgPlace": 3.99,
-      "playCount": 145764
+      "playCount": 145936
     },
     "DA_TrueDamage19_Emblem": {
       "id": "DA_TrueDamage19_Emblem",
@@ -3584,8 +3589,8 @@
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TrueDamage19_Emblem.png",
       "category": "emblem",
       "shortStat": "True Damage Emblem",
-      "avgPlace": 3.95,
-      "playCount": 696524
+      "avgPlace": 3.94,
+      "playCount": 698782
     },
     "DA_TrueDamage19_PrismaticQuestItem": {
       "id": "DA_TrueDamage19_PrismaticQuestItem",
@@ -3606,7 +3611,7 @@
       "shortStat": "+Classical Trait",
       "roleTag": "Emblem",
       "avgPlace": 4.13,
-      "playCount": 917119
+      "playCount": 919766
     },
     "DA_VoidStaff": {
       "id": "DA_VoidStaff",
@@ -3620,7 +3625,7 @@
       "shortStat": "30% MR Shred • AP",
       "roleTag": "Util",
       "avgPlace": 3.89,
-      "playCount": 12281639
+      "playCount": 12306044
     },
     "DA_VoidStaffRadiant": {
       "id": "DA_VoidStaffRadiant",
@@ -3629,7 +3634,7 @@
       "category": "radiant",
       "shortStat": "Radiant Void Staff",
       "avgPlace": 4.21,
-      "playCount": 94893
+      "playCount": 95099
     },
     "DA_WarmogsArmor": {
       "id": "DA_WarmogsArmor",
@@ -3643,7 +3648,7 @@
       "shortStat": "Massive Max HP",
       "roleTag": "Tank",
       "avgPlace": 4.08,
-      "playCount": 22043085
+      "playCount": 22091288
     },
     "DA_WarmogsArmorRadiant": {
       "id": "DA_WarmogsArmorRadiant",
@@ -3652,7 +3657,7 @@
       "category": "radiant",
       "shortStat": "Radiant Warmog's Armor",
       "avgPlace": 4.23,
-      "playCount": 284954
+      "playCount": 285601
     },
     "DA_ZekesHerald": {
       "id": "DA_ZekesHerald",
@@ -3661,7 +3666,7 @@
       "category": "other",
       "shortStat": "Zeke's Herald",
       "avgPlace": 4.37,
-      "playCount": 71930
+      "playCount": 68945
     },
     "DA_ZZRotPortal": {
       "id": "DA_ZZRotPortal",
@@ -3670,7 +3675,7 @@
       "category": "other",
       "shortStat": "Zz'Rot Portal",
       "avgPlace": 4.39,
-      "playCount": 453455
+      "playCount": 454754
     },
     "TFT_Consumable_ChampionDuplicator_I": {
       "id": "TFT_Consumable_ChampionDuplicator_I",
@@ -3686,7 +3691,7 @@
       "category": "emblem",
       "shortStat": "Prodigy Emblem",
       "avgPlace": 3.99,
-      "playCount": 1071484
+      "playCount": 1074131
     }
   },
   "augments": [
@@ -6108,8 +6113,8 @@
       "avgPlace": 4.16,
       "top4Rate": 58.3,
       "winRate": 18.1,
-      "playRate": 45.28,
-      "games": 172740,
+      "playRate": 45.31,
+      "games": 173399,
       "trend": "steady",
       "units": [
         "DA_Ekko19",
@@ -6152,7 +6157,7 @@
             "DA_HandOfJustice"
           ],
           "avgPlace": 3.93,
-          "count": 46751
+          "count": 47001
         },
         {
           "championId": "DA_Evelynn19",
@@ -6162,7 +6167,7 @@
             "DA_StrikersFlail"
           ],
           "avgPlace": 3.45,
-          "count": 9678
+          "count": 9722
         },
         {
           "championId": "DA_Gragas19",
@@ -6171,8 +6176,8 @@
             "DA_IonicSpark",
             "DA_SunfireCape"
           ],
-          "avgPlace": 3.19,
-          "count": 5411
+          "avgPlace": 3.2,
+          "count": 5434
         }
       ],
       "topItems": [
@@ -6261,8 +6266,8 @@
       "avgPlace": 4.24,
       "top4Rate": 56.4,
       "winRate": 16.8,
-      "playRate": 46.6,
-      "games": 177770,
+      "playRate": 46.7,
+      "games": 178733,
       "trend": "down",
       "units": [
         "DA_Braum19",
@@ -6305,7 +6310,7 @@
             "DA_StrikersFlail"
           ],
           "avgPlace": 3.92,
-          "count": 26463
+          "count": 26557
         },
         {
           "championId": "DA_Kaisa19",
@@ -6315,17 +6320,17 @@
             "DA_LastWhisper"
           ],
           "avgPlace": 3.88,
-          "count": 18835
+          "count": 18914
         },
         {
           "championId": "DA_Braum19",
           "items": [
-            "DA_Crownguard",
             "DA_GargoyleStoneplate",
-            "DA_SpiritVisage"
+            "DA_SpiritVisage",
+            "DA_WarmogsArmor"
           ],
-          "avgPlace": 3.78,
-          "count": 16700
+          "avgPlace": 3.67,
+          "count": 9782
         }
       ],
       "topItems": [
@@ -6344,9 +6349,9 @@
           "isTank": true,
           "starTarget": 3,
           "items": [
-            "DA_Crownguard",
             "DA_GargoyleStoneplate",
-            "DA_SpiritVisage"
+            "DA_SpiritVisage",
+            "DA_WarmogsArmor"
           ]
         },
         {
@@ -6414,8 +6419,8 @@
       "avgPlace": 4.24,
       "top4Rate": 56.4,
       "winRate": 16.8,
-      "playRate": 41.63,
-      "games": 158828,
+      "playRate": 41.58,
+      "games": 159123,
       "trend": "steady",
       "units": [
         "DA_Bard19",
@@ -6449,6 +6454,16 @@
       ],
       "builds": [
         {
+          "championId": "DA_Kayle19",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_JeweledGauntlet",
+            "DA_StrikersFlail"
+          ],
+          "avgPlace": 4.05,
+          "count": 34687
+        },
+        {
           "championId": "DA_Yorick19",
           "items": [
             "DA_GargoyleStoneplate",
@@ -6456,7 +6471,7 @@
             "DA_WarmogsArmor"
           ],
           "avgPlace": 3.95,
-          "count": 12812
+          "count": 12817
         },
         {
           "championId": "DA_Mel19",
@@ -6466,17 +6481,7 @@
             "DA_VoidStaff"
           ],
           "avgPlace": 3.52,
-          "count": 9374
-        },
-        {
-          "championId": "DA_Kayle19",
-          "items": [
-            "DA_GuinsoosRageblade",
-            "DA_JeweledGauntlet",
-            "DA_Mosher19_Emblem"
-          ],
-          "avgPlace": 3.41,
-          "count": 1251
+          "count": 9366
         }
       ],
       "topItems": [
@@ -6536,7 +6541,7 @@
           "items": [
             "DA_GuinsoosRageblade",
             "DA_JeweledGauntlet",
-            "DA_Mosher19_Emblem"
+            "DA_StrikersFlail"
           ]
         },
         {
@@ -6579,8 +6584,8 @@
       "avgPlace": 4.27,
       "top4Rate": 55.6,
       "winRate": 16.3,
-      "playRate": 54.91,
-      "games": 209475,
+      "playRate": 54.92,
+      "games": 210181,
       "trend": "down",
       "units": [
         "DA_Galio19",
@@ -6621,7 +6626,7 @@
             "DA_SpiritVisage"
           ],
           "avgPlace": 4.11,
-          "count": 57792
+          "count": 58031
         },
         {
           "championId": "DA_Jhin19",
@@ -6631,7 +6636,7 @@
             "DA_Mosher19_Emblem"
           ],
           "avgPlace": 2.98,
-          "count": 8544
+          "count": 8566
         },
         {
           "championId": "DA_Vladimir19",
@@ -6641,7 +6646,7 @@
             "DA_Mosher19_Emblem"
           ],
           "avgPlace": 2.66,
-          "count": 2092
+          "count": 2089
         }
       ],
       "topItems": [
@@ -6746,8 +6751,8 @@
       "avgPlace": 4.28,
       "top4Rate": 55.4,
       "winRate": 16.1,
-      "playRate": 20.94,
-      "games": 79881,
+      "playRate": 20.88,
+      "games": 79904,
       "trend": "down",
       "units": [
         "DA_Annie19",
@@ -6791,7 +6796,7 @@
             "DA_LastWhisper"
           ],
           "avgPlace": 4.07,
-          "count": 20486
+          "count": 20507
         },
         {
           "championId": "DA_Annie19",
@@ -6801,7 +6806,7 @@
             "DA_GargoyleStoneplate"
           ],
           "avgPlace": 3.88,
-          "count": 15445
+          "count": 15458
         },
         {
           "championId": "DA_Lulu19",
@@ -6811,7 +6816,7 @@
             "DA_SpearOfShojin"
           ],
           "avgPlace": 3.62,
-          "count": 6397
+          "count": 6374
         }
       ],
       "topItems": [
@@ -6906,11 +6911,11 @@
       "name": "Pentakill Mordekaiser",
       "tier": "S",
       "style": "Fast 9",
-      "avgPlace": 4.29,
-      "top4Rate": 55.1,
-      "winRate": 16,
-      "playRate": 22.78,
-      "games": 86908,
+      "avgPlace": 4.28,
+      "top4Rate": 55.4,
+      "winRate": 16.1,
+      "playRate": 22.72,
+      "games": 86951,
       "trend": "down",
       "units": [
         "DA_Garen19",
@@ -6950,8 +6955,8 @@
             "DA_GuinsoosRageblade",
             "DA_Mosher19_Emblem"
           ],
-          "avgPlace": 3.78,
-          "count": 4921
+          "avgPlace": 3.77,
+          "count": 4940
         },
         {
           "championId": "DA_Yorick19",
@@ -6960,8 +6965,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 3.91,
-          "count": 4374
+          "avgPlace": 3.92,
+          "count": 4402
         },
         {
           "championId": "DA_Garen19",
@@ -6971,7 +6976,7 @@
             "DA_SteraksGage"
           ],
           "avgPlace": 3.73,
-          "count": 1417
+          "count": 1421
         }
       ],
       "topItems": [
@@ -7074,8 +7079,8 @@
       "avgPlace": 4.3,
       "top4Rate": 54.9,
       "winRate": 15.8,
-      "playRate": 47.5,
-      "games": 181213,
+      "playRate": 47.52,
+      "games": 181871,
       "trend": "down",
       "units": [
         "DA_Jax19",
@@ -7115,7 +7120,7 @@
             "DA_TitansResolve"
           ],
           "avgPlace": 4.18,
-          "count": 120080
+          "count": 120524
         },
         {
           "championId": "DA_Seraphine19_Indie",
@@ -7125,7 +7130,7 @@
             "DA_VoidStaff"
           ],
           "avgPlace": 3.59,
-          "count": 24275
+          "count": 24366
         },
         {
           "championId": "DA_Nasus19",
@@ -7134,8 +7139,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 3.69,
-          "count": 8111
+          "avgPlace": 3.68,
+          "count": 8121
         }
       ],
       "topItems": [
@@ -7231,8 +7236,8 @@
       "avgPlace": 4.35,
       "top4Rate": 53.7,
       "winRate": 15,
-      "playRate": 43.75,
-      "games": 166898,
+      "playRate": 43.67,
+      "games": 167124,
       "trend": "steady",
       "units": [
         "DA_Gnar19",
@@ -7273,7 +7278,7 @@
             "DA_LastWhisper"
           ],
           "avgPlace": 4.17,
-          "count": 31193
+          "count": 31206
         },
         {
           "championId": "DA_Zac19",
@@ -7282,8 +7287,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 4,
-          "count": 10015
+          "avgPlace": 4.01,
+          "count": 10033
         },
         {
           "championId": "DA_Graves19",
@@ -7293,7 +7298,7 @@
             "DA_StrikersFlail"
           ],
           "avgPlace": 3.82,
-          "count": 7955
+          "count": 7982
         }
       ],
       "topItems": [
@@ -7395,11 +7400,11 @@
       "name": "Trickshot Vayne",
       "tier": "A",
       "style": "Fast 8",
-      "avgPlace": 4.36,
-      "top4Rate": 53.4,
-      "winRate": 14.8,
-      "playRate": 13.17,
-      "games": 50252,
+      "avgPlace": 4.37,
+      "top4Rate": 53.2,
+      "winRate": 14.6,
+      "playRate": 13.25,
+      "games": 50707,
       "trend": "down",
       "units": [
         "DA_Braum19",
@@ -7439,8 +7444,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 3.98,
-          "count": 3287
+          "avgPlace": 3.99,
+          "count": 3320
         },
         {
           "championId": "DA_Vayne19",
@@ -7450,17 +7455,17 @@
             "DA_KrakensFury"
           ],
           "avgPlace": 4,
-          "count": 1678
+          "count": 1713
         },
         {
-          "championId": "DA_Yorick19",
+          "championId": "DA_TwistedFate19",
           "items": [
-            "DA_GargoyleStoneplate",
-            "DA_SpiritVisage",
-            "DA_WarmogsArmor"
+            "DA_GiantSlayer",
+            "DA_GuinsoosRageblade",
+            "DA_HextechGunblade"
           ],
-          "avgPlace": 3.99,
-          "count": 1558
+          "avgPlace": 2.78,
+          "count": 258
         }
       ],
       "topItems": [
@@ -7473,7 +7478,7 @@
       ],
       "hexBoard": [
         {
-          "championId": "DA_Yorick19",
+          "championId": "DA_Zac19",
           "row": 0,
           "col": 3,
           "isTank": true,
@@ -7485,16 +7490,11 @@
           ]
         },
         {
-          "championId": "DA_Zac19",
+          "championId": "DA_Yorick19",
           "row": 0,
           "col": 2,
           "isTank": false,
-          "starTarget": 2,
-          "items": [
-            "DA_GargoyleStoneplate",
-            "DA_SpiritVisage",
-            "DA_WarmogsArmor"
-          ]
+          "starTarget": 2
         },
         {
           "championId": "DA_Braum19",
@@ -7518,7 +7518,7 @@
           "starTarget": 2
         },
         {
-          "championId": "DA_Vayne19",
+          "championId": "DA_TwistedFate19",
           "row": 3,
           "col": 6,
           "isCarry": true,
@@ -7526,15 +7526,20 @@
           "items": [
             "DA_GiantSlayer",
             "DA_GuinsoosRageblade",
-            "DA_KrakensFury"
+            "DA_HextechGunblade"
           ]
         },
         {
-          "championId": "DA_TwistedFate19",
+          "championId": "DA_Vayne19",
           "row": 3,
           "col": 0,
-          "isCarry": false,
-          "starTarget": 2
+          "isCarry": true,
+          "starTarget": 2,
+          "items": [
+            "DA_GiantSlayer",
+            "DA_GuinsoosRageblade",
+            "DA_KrakensFury"
+          ]
         },
         {
           "championId": "DA_Draven19",
@@ -7565,8 +7570,8 @@
       "avgPlace": 4.38,
       "top4Rate": 52.9,
       "winRate": 14.5,
-      "playRate": 31.19,
-      "games": 118982,
+      "playRate": 31.24,
+      "games": 119570,
       "trend": "down",
       "units": [
         "DA_Annie19",
@@ -7606,8 +7611,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 4.06,
-          "count": 9924
+          "avgPlace": 4.07,
+          "count": 9969
         },
         {
           "championId": "DA_Jinx19",
@@ -7616,8 +7621,8 @@
             "DA_InfinityEdge",
             "DA_Mosher19_Emblem"
           ],
-          "avgPlace": 3.58,
-          "count": 2557
+          "avgPlace": 3.59,
+          "count": 2586
         },
         {
           "championId": "DA_Mel19",
@@ -7627,7 +7632,7 @@
             "DA_VoidStaff"
           ],
           "avgPlace": 3.65,
-          "count": 1735
+          "count": 1743
         }
       ],
       "topItems": [
@@ -7730,8 +7735,8 @@
       "avgPlace": 4.4,
       "top4Rate": 52.4,
       "winRate": 14.1,
-      "playRate": 13.92,
-      "games": 53112,
+      "playRate": 13.94,
+      "games": 53346,
       "trend": "down",
       "units": [
         "DA_Alune19",
@@ -7770,7 +7775,7 @@
             "DA_StrikersFlail"
           ],
           "avgPlace": 4.04,
-          "count": 7763
+          "count": 7780
         },
         {
           "championId": "DA_Amumu19",
@@ -7780,17 +7785,17 @@
             "TFT_Emblem_CHANGEME"
           ],
           "avgPlace": 3.89,
-          "count": 5739
+          "count": 5759
         },
         {
-          "championId": "DA_Ekko19",
+          "championId": "DA_Alune19",
           "items": [
-            "DA_Crownguard",
-            "DA_GargoyleStoneplate",
-            "DA_ProtectorsVow"
+            "DA_AdaptiveHelm",
+            "DA_JeweledGauntlet",
+            "DA_Morellonomicon"
           ],
-          "avgPlace": 3.85,
-          "count": 129
+          "avgPlace": 3.3,
+          "count": 161
         }
       ],
       "topItems": [
@@ -7814,28 +7819,35 @@
           ]
         },
         {
-          "championId": "DA_Ekko19",
+          "championId": "DA_Braum19",
           "row": 0,
           "col": 1,
           "isTank": true,
-          "starTarget": 3,
-          "items": [
-            "DA_Crownguard",
-            "DA_GargoyleStoneplate",
-            "DA_ProtectorsVow"
-          ]
+          "starTarget": 2
         },
         {
-          "championId": "DA_Braum19",
+          "championId": "DA_Ekko19",
           "row": 0,
           "col": 5,
           "isTank": false,
-          "starTarget": 2
+          "starTarget": 3
+        },
+        {
+          "championId": "DA_Alune19",
+          "row": 3,
+          "col": 6,
+          "isCarry": true,
+          "starTarget": 2,
+          "items": [
+            "DA_AdaptiveHelm",
+            "DA_JeweledGauntlet",
+            "DA_Morellonomicon"
+          ]
         },
         {
           "championId": "DA_Malzahar19",
           "row": 3,
-          "col": 6,
+          "col": 0,
           "isCarry": true,
           "starTarget": 3,
           "items": [
@@ -7843,13 +7855,6 @@
             "DA_RabadonsDeathcap",
             "DA_StrikersFlail"
           ]
-        },
-        {
-          "championId": "DA_Alune19",
-          "row": 3,
-          "col": 0,
-          "isCarry": false,
-          "starTarget": 2
         },
         {
           "championId": "DA_Lux19",
@@ -7879,7 +7884,7 @@
       "top4Rate": 52.2,
       "winRate": 14,
       "playRate": 36.22,
-      "games": 138182,
+      "games": 138641,
       "trend": "down",
       "units": [
         "DA_Annie19",
@@ -7919,8 +7924,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 4.06,
-          "count": 12499
+          "avgPlace": 4.05,
+          "count": 12524
         },
         {
           "championId": "DA_Jinx19",
@@ -7930,7 +7935,7 @@
             "DA_StrikersFlail"
           ],
           "avgPlace": 4.04,
-          "count": 6621
+          "count": 6623
         },
         {
           "championId": "DA_Gwen19",
@@ -7939,8 +7944,8 @@
             "DA_Morellonomicon",
             "DA_VoidStaff"
           ],
-          "avgPlace": 3.54,
-          "count": 942
+          "avgPlace": 3.55,
+          "count": 963
         }
       ],
       "topItems": [
@@ -8044,8 +8049,8 @@
       "avgPlace": 4.41,
       "top4Rate": 52.2,
       "winRate": 14,
-      "playRate": 9.14,
-      "games": 34849,
+      "playRate": 9.12,
+      "games": 34892,
       "trend": "down",
       "units": [
         "DA_Amumu19",
@@ -8079,8 +8084,8 @@
             "DA_GargoyleStoneplate",
             "DA_SpiritVisage"
           ],
-          "avgPlace": 4.03,
-          "count": 4176
+          "avgPlace": 4.02,
+          "count": 4187
         },
         {
           "championId": "DA_Viego19",
@@ -8089,8 +8094,8 @@
             "DA_InfinityEdge",
             "DA_StrikersFlail"
           ],
-          "avgPlace": 3.62,
-          "count": 1561
+          "avgPlace": 3.61,
+          "count": 1559
         },
         {
           "championId": "DA_Briar19",
@@ -8100,7 +8105,7 @@
             "DA_TitansResolve"
           ],
           "avgPlace": 3.67,
-          "count": 1217
+          "count": 1216
         }
       ],
       "topItems": [
@@ -8186,11 +8191,11 @@
       "name": "Jazz Ahri",
       "tier": "A",
       "style": "Fast 8",
-      "avgPlace": 4.43,
-      "top4Rate": 51.7,
-      "winRate": 13.7,
-      "playRate": 60.43,
-      "games": 230516,
+      "avgPlace": 4.42,
+      "top4Rate": 52,
+      "winRate": 13.8,
+      "playRate": 60.4,
+      "games": 231153,
       "trend": "down",
       "units": [
         "DA_19_Ahri",
@@ -8230,8 +8235,8 @@
             "DA_SteraksGage",
             "DA_SteraksGage"
           ],
-          "avgPlace": 4.07,
-          "count": 34370
+          "avgPlace": 4.06,
+          "count": 34485
         },
         {
           "championId": "DA_19_Ahri",
@@ -8240,8 +8245,8 @@
             "DA_Mosher19_Emblem",
             "DA_SpearOfShojin"
           ],
-          "avgPlace": 2.93,
-          "count": 3997
+          "avgPlace": 2.92,
+          "count": 4021
         },
         {
           "championId": "DA_Leona19",
@@ -8251,7 +8256,7 @@
             "DA_SpiritVisage"
           ],
           "avgPlace": 4.03,
-          "count": 3625
+          "count": 3598
         }
       ],
       "topItems": [
@@ -8351,11 +8356,11 @@
       "name": "Trickshot Draven (Lvl 7)",
       "tier": "A",
       "style": "Lvl 7",
-      "avgPlace": 4.44,
-      "top4Rate": 51.5,
-      "winRate": 13.5,
-      "playRate": 4.01,
-      "games": 15300,
+      "avgPlace": 4.45,
+      "top4Rate": 51.2,
+      "winRate": 13.3,
+      "playRate": 4,
+      "games": 15316,
       "trend": "steady",
       "units": [
         "DA_Amumu19",
@@ -8394,7 +8399,7 @@
             "DA_SpearOfShojin"
           ],
           "avgPlace": 3.99,
-          "count": 1407
+          "count": 1404
         },
         {
           "championId": "DA_Amumu19",
@@ -8403,8 +8408,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 3.88,
-          "count": 704
+          "avgPlace": 3.84,
+          "count": 706
         },
         {
           "championId": "DA_Braum19",
@@ -8413,8 +8418,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 3.41,
-          "count": 261
+          "avgPlace": 3.4,
+          "count": 260
         }
       ],
       "topItems": [
@@ -8503,8 +8508,8 @@
       "avgPlace": 4.47,
       "top4Rate": 50.7,
       "winRate": 13,
-      "playRate": 20.65,
-      "games": 78761,
+      "playRate": 20.62,
+      "games": 78930,
       "trend": "steady",
       "units": [
         "DA_Alune19",
@@ -8544,8 +8549,8 @@
             "DA_Heavenscale19_HeavenlyPrayer",
             "DA_SteraksGage"
           ],
-          "avgPlace": 2.89,
-          "count": 1037
+          "avgPlace": 2.91,
+          "count": 1041
         },
         {
           "championId": "DA_Xayah19",
@@ -8554,8 +8559,8 @@
             "DA_InfinityEdge",
             "DA_SpearOfShojin"
           ],
-          "avgPlace": 3.58,
-          "count": 1030
+          "avgPlace": 3.56,
+          "count": 1034
         },
         {
           "championId": "DA_Wukong19",
@@ -8564,8 +8569,8 @@
             "DA_Heavenscale19_HeavenlyPrayer",
             "DA_SpiritVisage"
           ],
-          "avgPlace": 3.58,
-          "count": 661
+          "avgPlace": 3.56,
+          "count": 657
         }
       ],
       "topItems": [
@@ -8672,7 +8677,7 @@
       "top4Rate": 50.5,
       "winRate": 12.8,
       "playRate": 8.03,
-      "games": 30617,
+      "games": 30714,
       "trend": "down",
       "units": [
         "DA_Graves19",
@@ -8713,7 +8718,7 @@
             "DA_VoidStaff"
           ],
           "avgPlace": 3.79,
-          "count": 3948
+          "count": 3944
         },
         {
           "championId": "DA_Taliyah19",
@@ -8723,7 +8728,7 @@
             "DA_SpearOfShojin"
           ],
           "avgPlace": 4.06,
-          "count": 2352
+          "count": 2370
         },
         {
           "championId": "DA_Zac19",
@@ -8732,7 +8737,7 @@
             "DA_GargoyleStoneplate",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 3.27,
+          "avgPlace": 3.29,
           "count": 212
         }
       ],
@@ -8831,13 +8836,13 @@
     {
       "id": "comp-431034",
       "name": "Renegade Aurora",
-      "tier": "A",
+      "tier": "B",
       "style": "Fast 8",
-      "avgPlace": 4.49,
-      "top4Rate": 50.2,
-      "winRate": 12.7,
-      "playRate": 26.49,
-      "games": 101071,
+      "avgPlace": 4.5,
+      "top4Rate": 50,
+      "winRate": 12.5,
+      "playRate": 26.48,
+      "games": 101333,
       "trend": "steady",
       "units": [
         "DA_Alistar19",
@@ -8876,8 +8881,8 @@
             "DA_ProtectorsVow",
             "DA_ProtectorsVow"
           ],
-          "avgPlace": 4.03,
-          "count": 20912
+          "avgPlace": 4.04,
+          "count": 21025
         },
         {
           "championId": "DA_Aurora19",
@@ -8887,7 +8892,7 @@
             "DA_StrikersFlail"
           ],
           "avgPlace": 4.23,
-          "count": 19393
+          "count": 19434
         },
         {
           "championId": "DA_Locke19",
@@ -8896,8 +8901,8 @@
             "DA_HandOfJustice",
             "DA_JeweledGauntlet"
           ],
-          "avgPlace": 3.85,
-          "count": 1566
+          "avgPlace": 3.87,
+          "count": 1567
         }
       ],
       "topItems": [
@@ -8994,9 +8999,9 @@
       "avgPlace": 4.52,
       "top4Rate": 49.5,
       "winRate": 12.2,
-      "playRate": 14.75,
-      "games": 56260,
-      "trend": "down",
+      "playRate": 14.78,
+      "games": 56571,
+      "trend": "steady",
       "units": [
         "DA_Akali_TrueDamage19",
         "DA_Amumu19",
@@ -9039,7 +9044,7 @@
             "DA_SpearOfShojin"
           ],
           "avgPlace": 4.39,
-          "count": 17939
+          "count": 18032
         },
         {
           "championId": "DA_Amumu19",
@@ -9048,8 +9053,8 @@
             "DA_GargoyleStoneplate",
             "DA_SpiritVisage"
           ],
-          "avgPlace": 4.16,
-          "count": 7452
+          "avgPlace": 4.15,
+          "count": 7505
         },
         {
           "championId": "DA_Yasuo19",
@@ -9058,8 +9063,8 @@
             "DA_InfinityEdge",
             "DA_SteraksGage"
           ],
-          "avgPlace": 3.38,
-          "count": 526
+          "avgPlace": 3.37,
+          "count": 525
         }
       ],
       "topItems": [
@@ -9067,8 +9072,8 @@
         "DA_GargoyleStoneplate",
         "DA_InfinityEdge",
         "DA_Crownguard",
-        "DA_LastWhisper",
-        "DA_SpiritVisage"
+        "DA_SpiritVisage",
+        "DA_LastWhisper"
       ],
       "hexBoard": [
         {
@@ -9156,8 +9161,8 @@
       "avgPlace": 4.54,
       "top4Rate": 49,
       "winRate": 11.8,
-      "playRate": 5.52,
-      "games": 21076,
+      "playRate": 5.51,
+      "games": 21097,
       "trend": "steady",
       "units": [
         "DA_Amumu19",
@@ -9199,8 +9204,8 @@
             "DA_Morellonomicon",
             "DA_SpearOfShojin"
           ],
-          "avgPlace": 4.03,
-          "count": 1017
+          "avgPlace": 4.06,
+          "count": 1020
         },
         {
           "championId": "DA_Mel19",
@@ -9209,8 +9214,8 @@
             "DA_SpearOfShojin",
             "DA_VoidStaff"
           ],
-          "avgPlace": 3.68,
-          "count": 865
+          "avgPlace": 3.69,
+          "count": 876
         },
         {
           "championId": "DA_Galio19",
@@ -9219,8 +9224,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 3.52,
-          "count": 808
+          "avgPlace": 3.51,
+          "count": 807
         }
       ],
       "topItems": [
@@ -9303,11 +9308,11 @@
       "name": "Choreographer Ahri",
       "tier": "B",
       "style": "Fast 8",
-      "avgPlace": 4.58,
-      "top4Rate": 48,
-      "winRate": 11.2,
-      "playRate": 20.82,
-      "games": 79426,
+      "avgPlace": 4.59,
+      "top4Rate": 47.8,
+      "winRate": 11,
+      "playRate": 20.73,
+      "games": 79343,
       "trend": "down",
       "units": [
         "DA_19_Ahri",
@@ -9347,7 +9352,7 @@
             "DA_StrikersFlail"
           ],
           "avgPlace": 4.19,
-          "count": 8345
+          "count": 8341
         },
         {
           "championId": "DA_Garen19",
@@ -9357,7 +9362,7 @@
             "DA_SteraksGage"
           ],
           "avgPlace": 4.13,
-          "count": 8150
+          "count": 8137
         },
         {
           "championId": "DA_Alune19",
@@ -9367,7 +9372,7 @@
             "DA_VoidStaff"
           ],
           "avgPlace": 3.99,
-          "count": 2422
+          "count": 2410
         }
       ],
       "topItems": [
@@ -9461,8 +9466,8 @@
       "avgPlace": 4.62,
       "top4Rate": 47.1,
       "winRate": 10.5,
-      "playRate": 6.06,
-      "games": 23109,
+      "playRate": 6.04,
+      "games": 23120,
       "trend": "down",
       "units": [
         "DA_Braum19",
@@ -9500,22 +9505,22 @@
         {
           "championId": "DA_Draven19",
           "items": [
+            "DA_Deathblade",
             "DA_InfinityEdge",
-            "DA_SpearOfShojin",
-            "DA_StrikersFlail"
+            "DA_SpearOfShojin"
           ],
           "avgPlace": 4.13,
-          "count": 2132
+          "count": 2002
         },
         {
           "championId": "DA_Kaisa19",
           "items": [
             "DA_GiantSlayer",
             "DA_GuinsoosRageblade",
-            "DA_LastWhisper"
+            "DA_KrakensFury"
           ],
-          "avgPlace": 3.87,
-          "count": 278
+          "avgPlace": 3.92,
+          "count": 344
         },
         {
           "championId": "DA_Yorick19",
@@ -9524,8 +9529,8 @@
             "DA_GargoyleStoneplate",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 4.35,
-          "count": 88
+          "avgPlace": 4.39,
+          "count": 87
         }
       ],
       "topItems": [
@@ -9577,9 +9582,9 @@
           "isCarry": true,
           "starTarget": 3,
           "items": [
+            "DA_Deathblade",
             "DA_InfinityEdge",
-            "DA_SpearOfShojin",
-            "DA_StrikersFlail"
+            "DA_SpearOfShojin"
           ]
         },
         {
@@ -9591,7 +9596,7 @@
           "items": [
             "DA_GiantSlayer",
             "DA_GuinsoosRageblade",
-            "DA_LastWhisper"
+            "DA_KrakensFury"
           ]
         },
         {
@@ -9613,7 +9618,7 @@
       "top4Rate": 46.6,
       "winRate": 10.2,
       "playRate": 5.69,
-      "games": 21697,
+      "games": 21777,
       "trend": "steady",
       "units": [
         "DA_19_Ahri",
@@ -9653,8 +9658,18 @@
             "DA_Mosher19_Emblem",
             "DA_SpearOfShojin"
           ],
-          "avgPlace": 3.56,
-          "count": 208
+          "avgPlace": 3.55,
+          "count": 210
+        },
+        {
+          "championId": "DA_Garen19",
+          "items": [
+            "DA_SteraksGage",
+            "DA_SteraksGage",
+            "DA_SteraksGage"
+          ],
+          "avgPlace": 3.77,
+          "count": 80
         },
         {
           "championId": "DA_Mel19",
@@ -9664,17 +9679,7 @@
             "DA_VoidStaff"
           ],
           "avgPlace": 2.66,
-          "count": 77
-        },
-        {
-          "championId": "DA_Garen19",
-          "items": [
-            "DA_SteraksGage",
-            "DA_SteraksGage",
-            "DA_SteraksGage"
-          ],
-          "avgPlace": 3.78,
-          "count": 76
+          "count": 79
         }
       ],
       "topItems": [
@@ -9776,29 +9781,25 @@
       "avgPlace": 4.69,
       "top4Rate": 45.3,
       "winRate": 9.4,
-      "playRate": 6.7,
-      "games": 25565,
+      "playRate": 6.75,
+      "games": 25843,
       "trend": "steady",
       "units": [
         "DA_Galio19",
         "DA_Illaoi19",
-        "DA_Janna19",
-        "DA_LeeSin19",
         "DA_Lucian19",
         "DA_Rell19",
+        "DA_Smeech19",
         "DA_Wukong19",
         "DA_Xayah19",
+        "DA_Yone19",
         "DA_Yuumi19"
       ],
       "threeStarTargets": [],
       "coreTraits": [
         {
-          "traitId": "DA_Heavenscale19",
-          "count": 4
-        },
-        {
           "traitId": "DA_Jazz19",
-          "count": 2
+          "count": 3
         },
         {
           "traitId": "DA_Frontman19",
@@ -9806,6 +9807,10 @@
         },
         {
           "traitId": "DA_Illbeats19",
+          "count": 2
+        },
+        {
+          "traitId": "DA_Hitmaker19",
           "count": 2
         }
       ],
@@ -9817,8 +9822,8 @@
             "DA_InfinityEdge",
             "DA_SpearOfShojin"
           ],
-          "avgPlace": 3.45,
-          "count": 169
+          "avgPlace": 3.47,
+          "count": 170
         },
         {
           "championId": "DA_Wukong19",
@@ -9827,8 +9832,8 @@
             "DA_Heavenscale19_HeavenlyPrayer",
             "DA_SpiritVisage"
           ],
-          "avgPlace": 3.42,
-          "count": 100
+          "avgPlace": 3.39,
+          "count": 98
         },
         {
           "championId": "DA_LeeSin19",
@@ -9882,16 +9887,18 @@
           "starTarget": 2
         },
         {
-          "championId": "DA_LeeSin19",
+          "championId": "DA_Smeech19",
           "row": 0,
           "col": 5,
           "isCarry": true,
-          "starTarget": 2,
-          "items": [
-            "DA_EdgeOfNight",
-            "DA_Heavenscale19_HeavenlyPrayer",
-            "DA_SteraksGage"
-          ]
+          "starTarget": 2
+        },
+        {
+          "championId": "DA_Yone19",
+          "row": 1,
+          "col": 1,
+          "isCarry": false,
+          "starTarget": 2
         },
         {
           "championId": "DA_Xayah19",
@@ -9906,30 +9913,22 @@
           ]
         },
         {
-          "championId": "DA_Janna19",
+          "championId": "DA_Yuumi19",
           "row": 3,
           "col": 0,
           "isCarry": false,
           "starTarget": 2
         },
         {
-          "championId": "DA_Yuumi19",
-          "row": 3,
-          "col": 5,
-          "isCarry": false,
-          "starTarget": 2
-        },
-        {
           "championId": "DA_Lucian19",
           "row": 3,
-          "col": 1,
+          "col": 5,
           "isCarry": false,
           "starTarget": 2
         }
       ],
       "unlocks": [
-        "DA_Janna19",
-        "DA_LeeSin19",
+        "DA_Smeech19",
         "DA_Wukong19"
       ]
     },
@@ -9941,8 +9940,8 @@
       "avgPlace": 4.7,
       "top4Rate": 45.1,
       "winRate": 9.2,
-      "playRate": 12.32,
-      "games": 46997,
+      "playRate": 12.3,
+      "games": 47093,
       "trend": "down",
       "units": [
         "DA_Gnar19",
@@ -9983,7 +9982,7 @@
             "DA_GuinsoosRageblade"
           ],
           "avgPlace": 4.35,
-          "count": 10696
+          "count": 10738
         },
         {
           "championId": "DA_Yorick19",
@@ -9993,7 +9992,7 @@
             "DA_WarmogsArmor"
           ],
           "avgPlace": 4.17,
-          "count": 3481
+          "count": 3489
         },
         {
           "championId": "DA_Kayle19",
@@ -10002,8 +10001,8 @@
             "DA_RedBuff",
             "DA_VoidStaff"
           ],
-          "avgPlace": 3.99,
-          "count": 2028
+          "avgPlace": 4,
+          "count": 2026
         }
       ],
       "topItems": [
@@ -10107,8 +10106,8 @@
       "avgPlace": 4.7,
       "top4Rate": 45.1,
       "winRate": 9.2,
-      "playRate": 17.33,
-      "games": 66119,
+      "playRate": 17.32,
+      "games": 66282,
       "trend": "down",
       "units": [
         "DA_Garen19",
@@ -10152,7 +10151,7 @@
             "DA_SpiritVisage"
           ],
           "avgPlace": 4.29,
-          "count": 13681
+          "count": 13716
         },
         {
           "championId": "DA_Seraphine19_Indie",
@@ -10162,7 +10161,7 @@
             "DA_VoidStaff"
           ],
           "avgPlace": 3.84,
-          "count": 10970
+          "count": 11016
         },
         {
           "championId": "DA_Teemo19",
@@ -10171,8 +10170,8 @@
             "DA_SpearOfShojin",
             "DA_StrikersFlail"
           ],
-          "avgPlace": 3.25,
-          "count": 4272
+          "avgPlace": 3.26,
+          "count": 4296
         }
       ],
       "topItems": [
@@ -10272,8 +10271,8 @@
       "avgPlace": 4.73,
       "top4Rate": 44.4,
       "winRate": 8.7,
-      "playRate": 4.02,
-      "games": 15335,
+      "playRate": 4.04,
+      "games": 15459,
       "trend": "steady",
       "units": [
         "DA_Alune19",
@@ -10314,7 +10313,7 @@
             "DA_KrakensFury"
           ],
           "avgPlace": 4.27,
-          "count": 1751
+          "count": 1775
         },
         {
           "championId": "DA_DrMundo19",
@@ -10323,8 +10322,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 3,
-          "count": 330
+          "avgPlace": 3.02,
+          "count": 333
         },
         {
           "championId": "DA_Garen19",
@@ -10334,7 +10333,7 @@
             "DA_SteraksGage"
           ],
           "avgPlace": 3.9,
-          "count": 191
+          "count": 198
         }
       ],
       "topItems": [
@@ -10438,7 +10437,7 @@
       "top4Rate": 43.1,
       "winRate": 7.9,
       "playRate": 3.15,
-      "games": 12034,
+      "games": 12046,
       "trend": "down",
       "units": [
         "DA_Elise19",
@@ -10478,8 +10477,8 @@
             "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ],
-          "avgPlace": 4.02,
-          "count": 307
+          "avgPlace": 4.04,
+          "count": 310
         },
         {
           "championId": "DA_Jinx19",
@@ -10488,8 +10487,8 @@
             "DA_InfinityEdge",
             "DA_StrikersFlail"
           ],
-          "avgPlace": 3.99,
-          "count": 305
+          "avgPlace": 4.01,
+          "count": 307
         },
         {
           "championId": "DA_Xayah19",
@@ -10498,7 +10497,7 @@
             "DA_InfinityEdge",
             "DA_SpearOfShojin"
           ],
-          "avgPlace": 3.8,
+          "avgPlace": 3.83,
           "count": 138
         }
       ],
