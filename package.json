@@ -1,0 +1,41 @@
+{
+  "name": "hexveil",
+  "private": true,
+  "version": "1.0.0",
+  "description": "HEXVEIL — Obsidian-amethyst TFT Set 19 in-game overlay & situational meta companion",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "test": "vitest run",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "sync:data": "tsx scripts/sync-tft-data.mjs",
+    "electron:compile": "tsc -p tsconfig.electron.json && node -e \"import('node:fs').then(fs=>fs.writeFileSync('dist-electron/package.json','{\\\"type\\\":\\\"commonjs\\\"}'))\"",
+    "electron:build": "npm run build && npm run electron:compile",
+    "electron:dev": "npm run electron:compile && concurrently -k \"vite\" \"wait-on http://localhost:5173 && HEXVEIL_DEV_URL=http://localhost:5173 electron .\""
+  },
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.2",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.98.0",
+    "tsx": "^4.23.16",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wait-on": "^9.5.1"
+  }
+}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="obsidian-bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1a102b" />
+      <stop offset="50%" stop-color="#0d0817" />
+      <stop offset="100%" stop-color="#06040a" />
+    </linearGradient>
+    <linearGradient id="amethyst-edge" x1="20" y1="12" x2="108" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e9d5ff" />
+      <stop offset="45%" stop-color="#a855f7" />
+      <stop offset="100%" stop-color="#581c87" />
+    </linearGradient>
+    <linearGradient id="prism-v" x1="36" y1="36" x2="92" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3e8ff" />
+      <stop offset="55%" stop-color="#c084fc" />
+      <stop offset="100%" stop-color="#7c3aed" />
+    </linearGradient>
+  </defs>
+  <polygon points="64,6 114,35 114,93 64,122 14,93 14,35" fill="url(#obsidian-bg)" stroke="url(#amethyst-edge)" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="64,18 103,41 103,87 64,110 25,87 25,41" fill="none" stroke="#9333ea" stroke-opacity="0.45" stroke-width="2" stroke-linejoin="round" />
+  <path d="M35 45 L51 45 L64 76 L77 45 L93 45 L64 102 Z" fill="url(#prism-v)" />
+  <path d="M64 76 L64 102 L35 45 L51 45 Z" fill="#ffffff" fill-opacity="0.16" />
+</svg>
