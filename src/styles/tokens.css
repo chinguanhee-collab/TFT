@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
-   HEXVEIL — Obsidian & Amethyst Design System Tokens
+   HEXVEIL — Multi-Theme Design System Tokens
+   Presets: Obsidian (default), Jade Rail, Ivory Light, Cobalt Bento
    Perceptually uniform oklab gradients, WCAG AA/AAA text contrast,
    TFT semantic cost borders, and standard scrollbar theming.
    ═══════════════════════════════════════════════════════════════ */
@@ -17,6 +18,11 @@
   --bg-obsidian-mid: #100a1d;
   --bg-obsidian-deep: #180f2c;
 
+  --page-bg:
+    radial-gradient(920px 540px at 84% -8%, rgba(124, 58, 237, 0.2), transparent 68%),
+    radial-gradient(680px 440px at 12% 108%, rgba(88, 28, 135, 0.16), transparent 66%),
+    linear-gradient(148deg var(--in-oklab), var(--bg-void) 0%, var(--bg-obsidian) 42%, var(--bg-obsidian-deep) 100%);
+
   --surface-glass: rgba(13, 9, 23, 0.88);
   --surface-glass-heavy: rgba(10, 7, 18, 0.94);
   --surface-card: rgba(20, 14, 34, 0.82);
@@ -25,7 +31,54 @@
   --surface-control-hover: rgba(45, 30, 74, 0.85);
   --surface-inset: rgba(5, 4, 10, 0.65);
 
-  /* ── Amethyst Accent Palette ─────────────────────────────────── */
+  --topbar-bg: linear-gradient(180deg var(--in-oklab), rgba(14, 10, 25, 0.92), rgba(8, 6, 15, 0.86));
+  --topbar-shadow: 0 6px 24px rgba(0, 0, 0, 0.36);
+  --topbar-blur: blur(18px);
+  --nav-bg: rgba(7, 5, 13, 0.72);
+  --nav-hover-bg: rgba(168, 85, 247, 0.1);
+  --nav-active-bg: linear-gradient(135deg var(--in-oklab), rgba(124, 58, 237, 0.42), rgba(76, 29, 149, 0.52));
+  --nav-active-color: var(--text-primary);
+  --nav-active-shadow: 0 2px 14px rgba(124, 58, 237, 0.28), var(--specular-top);
+  --mobile-nav-bg: linear-gradient(180deg var(--in-oklab), rgba(14, 9, 25, 0.96), rgba(7, 5, 14, 0.99));
+  --mobile-nav-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+
+  --hud-base: #0b0714;
+  --hud-blur: blur(18px);
+  --canvas-bg:
+    radial-gradient(ellipse 68% 48% at 52% 48%, rgba(109, 40, 217, 0.14), transparent 72%),
+    radial-gradient(ellipse 42% 30% at 52% 54%, rgba(15, 23, 42, 0.78), rgba(5, 4, 10, 0.94)),
+    linear-gradient(180deg var(--in-oklab), #090712 0%, #06050b 100%);
+  --canvas-shadow: inset 0 0 80px rgba(0, 0, 0, 0.78);
+  --arena-ring-border: rgba(168, 85, 247, 0.14);
+  --arena-ring-bg: radial-gradient(circle, rgba(124, 58, 237, 0.08), transparent 68%);
+  --arena-watermark: rgba(192, 132, 252, 0.32);
+
+  --card-bg: linear-gradient(135deg var(--in-oklab), rgba(22, 15, 38, 0.86), rgba(11, 8, 20, 0.92));
+  --kpi-bg: linear-gradient(135deg var(--in-oklab), rgba(26, 16, 46, 0.85), rgba(11, 8, 20, 0.92));
+  --comp-hero-bg: linear-gradient(135deg var(--in-oklab), rgba(40, 22, 72, 0.72), rgba(16, 11, 28, 0.88));
+  --coach-bg: linear-gradient(145deg var(--in-oklab), rgba(34, 20, 62, 0.56), rgba(13, 9, 24, 0.9));
+  --craftable-bg: linear-gradient(135deg var(--in-oklab), rgba(16, 48, 38, 0.45), rgba(18, 12, 31, 0.9));
+
+  --surface-subtle: rgba(24, 16, 40, 0.85);
+  --surface-row: rgba(15, 11, 26, 0.8);
+  --surface-row-hi: rgba(34, 20, 62, 0.56);
+  --surface-chip: rgba(14, 10, 24, 0.76);
+  --surface-shop: rgba(14, 10, 24, 0.9);
+  --surface-expand: rgba(7, 5, 13, 0.58);
+  --surface-pill: rgba(15, 11, 26, 0.75);
+  --surface-picker: rgba(9, 6, 18, 0.96);
+  --surface-popover: #120c21;
+  --hex-board-bg: rgba(7, 5, 13, 0.72);
+  --hex-empty-bg: rgba(25, 18, 42, 0.72);
+  --track-bg: rgba(255, 255, 255, 0.08);
+
+  --dialog-bg: linear-gradient(160deg var(--in-oklab), #140c24, #090611);
+  --dialog-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 40px rgba(124, 58, 237, 0.2);
+  --dialog-backdrop: rgba(4, 2, 10, 0.72);
+  --dropzone-bg: rgba(20, 13, 36, 0.56);
+  --dropzone-hover-bg: rgba(34, 20, 62, 0.6);
+
+  /* ── Amethyst Accent Palette (semantic accent scale per theme) ─ */
   --amethyst-300: #d8b4fe;
   --amethyst-400: #c084fc;
   --amethyst-500: #a855f7;
@@ -34,6 +87,24 @@
   --amethyst-soft: rgba(168, 85, 247, 0.16);
   --amethyst-soft-strong: rgba(168, 85, 247, 0.28);
   --amethyst-glow: rgba(139, 92, 246, 0.32);
+
+  --btn-primary-bg: linear-gradient(135deg var(--in-oklab), var(--amethyst-600), var(--amethyst-700));
+  --btn-primary-bg-hover: linear-gradient(135deg var(--in-oklab), var(--amethyst-500), var(--amethyst-600));
+  --btn-primary-border: rgba(216, 180, 254, 0.45);
+  --btn-primary-color: #ffffff;
+  --btn-primary-shadow: 0 4px 18px rgba(124, 58, 237, 0.34), var(--specular-top);
+  --btn-pressed-color: #ffffff;
+
+  --step-bg: rgba(168, 85, 247, 0.12);
+  --step-hover-bg: rgba(168, 85, 247, 0.28);
+  --step-hover-color: #ffffff;
+
+  --callout-bg: linear-gradient(90deg var(--in-oklab), rgba(124, 58, 237, 0.3), rgba(88, 28, 135, 0.22));
+  --finish-bg: rgba(42, 26, 12, 0.65);
+  --finish-hover-bg: rgba(70, 44, 14, 0.72);
+  --finish-border: rgba(251, 191, 36, 0.42);
+  --finish-color: #fde68a;
+  --finish-hover-color: #ffffff;
 
   /* ── Hairlines & Depth Bevels ────────────────────────────────── */
   --border-subtle: rgba(192, 132, 252, 0.12);
@@ -51,31 +122,49 @@
   /* ── Semantic Signals (never color-only: always paired w/ icon) ─ */
   --ok: #34d399;
   --ok-soft: rgba(52, 211, 153, 0.16);
+  --ok-surface: rgba(16, 48, 38, 0.35);
   --ok-border: rgba(52, 211, 153, 0.4);
 
   --warn: #fbbf24;
   --warn-soft: rgba(251, 191, 36, 0.16);
   --warn-border: rgba(251, 191, 36, 0.42);
+  --warn-text: #fde68a;
 
   --danger: #fb7185;
   --danger-soft: rgba(251, 113, 133, 0.18);
   --danger-border: rgba(251, 113, 133, 0.46);
+  --danger-text: #fecdd3;
 
   --info: #38bdf8;
   --info-soft: rgba(56, 189, 248, 0.16);
   --info-border: rgba(56, 189, 248, 0.4);
 
+  /* Shop signal solid badge fills */
+  --badge-buy-bg: var(--amethyst-600);
+  --badge-buy-fg: #ffffff;
+  --badge-upgrade-bg: var(--warn);
+  --badge-upgrade-fg: #160f02;
+  --badge-unlock-bg: var(--info);
+  --badge-unlock-fg: #04131c;
+  --badge-pivot-bg: var(--ok);
+  --badge-pivot-fg: #031a12;
+
   /* ── TFT Tier Badges ─────────────────────────────────────────── */
   --tier-s: #fbbf24;
   --tier-s-bg: rgba(251, 191, 36, 0.16);
+  --tier-s-border: rgba(251, 191, 36, 0.45);
   --tier-a: #c084fc;
   --tier-a-bg: rgba(192, 132, 252, 0.18);
+  --tier-a-border: rgba(192, 132, 252, 0.45);
   --tier-b: #38bdf8;
   --tier-b-bg: rgba(56, 189, 248, 0.16);
+  --tier-b-border: rgba(56, 189, 248, 0.4);
   --tier-c: #94a3b8;
   --tier-c-bg: rgba(148, 163, 184, 0.15);
+  --tier-c-border: rgba(148, 163, 184, 0.35);
   --tier-d: #71717a;
   --tier-d-bg: rgba(113, 113, 122, 0.15);
+  --tier-d-border: rgba(113, 113, 122, 0.35);
 
   /* ── TFT Champion Cost Borders (1g, 2g, 3g, 4g, 5g, 7g) ──────── */
   --cost-1: #7b8498;
@@ -116,9 +205,432 @@
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   PRESET 2: JADE RAIL — Dark Carbon Slate (#0a0e11) & Emerald
+   Clean flat cards, matte slate hairlines, left sidebar rail
+   ═══════════════════════════════════════════════════════════════ */
+:root[data-design='jade'],
+.hv-app[data-design='jade'] {
+  color-scheme: dark;
+
+  --bg-void: #070a0d;
+  --bg-obsidian: #0a0e11;
+  --bg-obsidian-mid: #10171c;
+  --bg-obsidian-deep: #141d23;
+  --page-bg: #0a0e11;
+
+  --surface-glass: #10161b;
+  --surface-glass-heavy: #0d1216;
+  --surface-card: #11181e;
+  --surface-card-hover: #162028;
+  --surface-control: #151e25;
+  --surface-control-hover: #1d2a33;
+  --surface-inset: #080c0f;
+
+  --topbar-bg: #0d1317;
+  --topbar-shadow: none;
+  --topbar-blur: none;
+  --nav-bg: transparent;
+  --nav-hover-bg: rgba(16, 185, 129, 0.1);
+  --nav-active-bg: rgba(16, 185, 129, 0.16);
+  --nav-active-color: #6ee7b7;
+  --nav-active-shadow: inset 2px 0 0 #10b981;
+  --mobile-nav-bg: rgba(13, 19, 23, 0.98);
+  --mobile-nav-shadow: 0 -4px 18px rgba(0, 0, 0, 0.5);
+
+  --hud-base: #10171c;
+  --hud-blur: blur(10px);
+  --canvas-bg: linear-gradient(180deg var(--in-oklab), #080c0f 0%, #0a0e11 100%);
+  --canvas-shadow: none;
+  --arena-ring-border: rgba(16, 185, 129, 0.15);
+  --arena-ring-bg: radial-gradient(circle, rgba(16, 185, 129, 0.06), transparent 68%);
+  --arena-watermark: rgba(110, 231, 183, 0.28);
+
+  --card-bg: #11181e;
+  --kpi-bg: #11181e;
+  --comp-hero-bg: #131e24;
+  --coach-bg: #121c22;
+  --craftable-bg: linear-gradient(135deg var(--in-oklab), rgba(16, 185, 129, 0.16), #11181e);
+
+  --surface-subtle: #151e25;
+  --surface-row: #0e1419;
+  --surface-row-hi: rgba(16, 185, 129, 0.13);
+  --surface-chip: #0d1318;
+  --surface-shop: #0e151a;
+  --surface-expand: #0b1014;
+  --surface-pill: #121a20;
+  --surface-picker: #0d1317;
+  --surface-popover: #111920;
+  --hex-board-bg: #0b1014;
+  --hex-empty-bg: #18232b;
+  --track-bg: rgba(255, 255, 255, 0.09);
+
+  --dialog-bg: #11181e;
+  --dialog-shadow: 0 20px 56px rgba(0, 0, 0, 0.72);
+  --dialog-backdrop: rgba(4, 8, 10, 0.74);
+  --dropzone-bg: #0e151a;
+  --dropzone-hover-bg: #142129;
+
+  --amethyst-300: #6ee7b7;
+  --amethyst-400: #34d399;
+  --amethyst-500: #10b981;
+  --amethyst-600: #059669;
+  --amethyst-700: #047857;
+  --amethyst-soft: rgba(16, 185, 129, 0.15);
+  --amethyst-soft-strong: rgba(16, 185, 129, 0.24);
+  --amethyst-glow: rgba(16, 185, 129, 0.24);
+
+  --btn-primary-bg: #10b981;
+  --btn-primary-bg-hover: #34d399;
+  --btn-primary-border: #34d399;
+  --btn-primary-color: #031912;
+  --btn-primary-shadow: none;
+  --btn-pressed-color: #6ee7b7;
+
+  --step-bg: rgba(16, 185, 129, 0.12);
+  --step-hover-bg: rgba(16, 185, 129, 0.25);
+  --step-hover-color: #ecfdf5;
+
+  --callout-bg: rgba(16, 185, 129, 0.14);
+  --finish-bg: rgba(48, 34, 12, 0.55);
+  --finish-hover-bg: rgba(74, 52, 16, 0.72);
+  --finish-border: rgba(251, 191, 36, 0.42);
+  --finish-color: #fde68a;
+  --finish-hover-color: #ffffff;
+
+  --border-subtle: #1d2830;
+  --border-default: #273640;
+  --border-strong: rgba(16, 185, 129, 0.58);
+  --border-focus: #34d399;
+  --specular-top: none;
+
+  --text-primary: #edf5f3;
+  --text-secondary: #b9ccc8;
+  --text-muted: #849e99;
+  --text-dim: #627a75;
+
+  --ok: #34d399;
+  --ok-soft: rgba(16, 185, 129, 0.16);
+  --ok-surface: rgba(16, 185, 129, 0.14);
+  --ok-border: rgba(52, 211, 153, 0.42);
+
+  --badge-buy-bg: #10b981;
+  --badge-buy-fg: #031912;
+
+  --tier-a: #34d399;
+  --tier-a-bg: rgba(16, 185, 129, 0.16);
+  --tier-a-border: rgba(52, 211, 153, 0.45);
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  --shadow-card: none;
+  --shadow-hud: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 0 1px rgba(16, 185, 129, 0.42);
+
+  --scrollbar-thumb: #2b4240;
+  --scrollbar-track: #0a0e11;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PRESET 3: IVORY LIGHT — Warm Paper (#f6f3ee) & Charcoal Ink
+   Crisp high-contrast light mode with plum & warm gold accents
+   ═══════════════════════════════════════════════════════════════ */
+:root[data-design='ivory'],
+.hv-app[data-design='ivory'] {
+  color-scheme: light;
+
+  --bg-void: #efeae0;
+  --bg-obsidian: #f6f3ee;
+  --bg-obsidian-mid: #faf8f4;
+  --bg-obsidian-deep: #ebe4d8;
+  --page-bg: linear-gradient(180deg var(--in-oklab), #f9f6f1 0%, #f6f3ee 55%, #efe9df 100%);
+
+  --surface-glass: rgba(255, 254, 251, 0.94);
+  --surface-glass-heavy: rgba(255, 255, 255, 0.98);
+  --surface-card: #ffffff;
+  --surface-card-hover: #fcfaf6;
+  --surface-control: #f3eee5;
+  --surface-control-hover: #e8e0d2;
+  --surface-inset: #f0ebe2;
+
+  --topbar-bg: rgba(255, 253, 249, 0.92);
+  --topbar-shadow: 0 1px 8px rgba(24, 22, 31, 0.06);
+  --topbar-blur: blur(14px);
+  --nav-bg: #efeae0;
+  --nav-hover-bg: rgba(109, 40, 217, 0.08);
+  --nav-active-bg: #ffffff;
+  --nav-active-color: #5b21b6;
+  --nav-active-shadow: 0 1px 4px rgba(24, 22, 31, 0.1);
+  --mobile-nav-bg: rgba(255, 253, 249, 0.97);
+  --mobile-nav-shadow: 0 -2px 16px rgba(24, 22, 31, 0.1);
+
+  --hud-base: #ffffff;
+  --hud-blur: blur(12px);
+  --canvas-bg:
+    radial-gradient(ellipse 68% 48% at 52% 48%, rgba(180, 83, 9, 0.06), transparent 72%),
+    linear-gradient(180deg var(--in-oklab), #ece6db 0%, #e4ddd0 100%);
+  --canvas-shadow: inset 0 1px 4px rgba(24, 22, 31, 0.06);
+  --arena-ring-border: rgba(109, 40, 217, 0.16);
+  --arena-ring-bg: radial-gradient(circle, rgba(180, 83, 9, 0.06), transparent 68%);
+  --arena-watermark: rgba(91, 33, 182, 0.34);
+
+  --card-bg: #ffffff;
+  --kpi-bg: #ffffff;
+  --comp-hero-bg: linear-gradient(135deg var(--in-oklab), #faf6ff, #fbf8f1);
+  --coach-bg: linear-gradient(145deg var(--in-oklab), #fdfaf3, #f8f4ff);
+  --craftable-bg: linear-gradient(135deg var(--in-oklab), rgba(4, 120, 87, 0.09), #ffffff);
+
+  --surface-subtle: #f5f1e9;
+  --surface-row: #f8f5ef;
+  --surface-row-hi: #f4eeff;
+  --surface-chip: #f5f1e8;
+  --surface-shop: #ffffff;
+  --surface-expand: #faf7f2;
+  --surface-pill: #f4efe6;
+  --surface-picker: #ffffff;
+  --surface-popover: #ffffff;
+  --hex-board-bg: #f2ede3;
+  --hex-empty-bg: #ddd5c7;
+  --track-bg: rgba(24, 22, 31, 0.1);
+
+  --dialog-bg: #ffffff;
+  --dialog-shadow: 0 20px 56px rgba(24, 22, 31, 0.22);
+  --dialog-backdrop: rgba(24, 22, 31, 0.44);
+  --dropzone-bg: #faf7f2;
+  --dropzone-hover-bg: #f3ecff;
+
+  --amethyst-300: #6d28d9;
+  --amethyst-400: #7c3aed;
+  --amethyst-500: #6d28d9;
+  --amethyst-600: #5b21b6;
+  --amethyst-700: #4c1d95;
+  --amethyst-soft: rgba(109, 40, 217, 0.1);
+  --amethyst-soft-strong: rgba(109, 40, 217, 0.16);
+  --amethyst-glow: rgba(109, 40, 217, 0.18);
+
+  --btn-primary-bg: linear-gradient(135deg var(--in-oklab), #6d28d9, #5b21b6);
+  --btn-primary-bg-hover: linear-gradient(135deg var(--in-oklab), #5b21b6, #4c1d95);
+  --btn-primary-border: #5b21b6;
+  --btn-primary-color: #ffffff;
+  --btn-primary-shadow: 0 2px 10px rgba(91, 33, 182, 0.24);
+  --btn-pressed-color: #4c1d95;
+
+  --step-bg: rgba(109, 40, 217, 0.1);
+  --step-hover-bg: #6d28d9;
+  --step-hover-color: #ffffff;
+
+  --callout-bg: rgba(109, 40, 217, 0.09);
+  --finish-bg: rgba(180, 83, 9, 0.1);
+  --finish-hover-bg: rgba(180, 83, 9, 0.18);
+  --finish-border: rgba(180, 83, 9, 0.42);
+  --finish-color: #854d0e;
+  --finish-hover-color: #5c3407;
+
+  --border-subtle: #e4ddd1;
+  --border-default: #d2c8b8;
+  --border-strong: rgba(109, 40, 217, 0.45);
+  --border-focus: #6d28d9;
+  --specular-top: none;
+
+  --text-primary: #18161f;
+  --text-secondary: #3e384d;
+  --text-muted: #5d556e;
+  --text-dim: #736b84;
+
+  --ok: #047857;
+  --ok-soft: rgba(4, 120, 87, 0.1);
+  --ok-surface: rgba(4, 120, 87, 0.08);
+  --ok-border: rgba(4, 120, 87, 0.36);
+
+  --warn: #a16207;
+  --warn-soft: rgba(180, 83, 9, 0.12);
+  --warn-border: rgba(180, 83, 9, 0.38);
+  --warn-text: #854d0e;
+
+  --danger: #be123c;
+  --danger-soft: rgba(190, 18, 60, 0.1);
+  --danger-border: rgba(190, 18, 60, 0.36);
+  --danger-text: #9f1239;
+
+  --info: #0369a1;
+  --info-soft: rgba(3, 105, 161, 0.1);
+  --info-border: rgba(3, 105, 161, 0.36);
+
+  --badge-buy-bg: #5b21b6;
+  --badge-buy-fg: #ffffff;
+  --badge-upgrade-bg: #b45309;
+  --badge-upgrade-fg: #ffffff;
+  --badge-unlock-bg: #0369a1;
+  --badge-unlock-fg: #ffffff;
+  --badge-pivot-bg: #047857;
+  --badge-pivot-fg: #ffffff;
+
+  --tier-s: #9a5b00;
+  --tier-s-bg: rgba(217, 119, 6, 0.14);
+  --tier-s-border: rgba(180, 83, 9, 0.42);
+  --tier-a: #6d28d9;
+  --tier-a-bg: rgba(109, 40, 217, 0.12);
+  --tier-a-border: rgba(109, 40, 217, 0.38);
+  --tier-b: #0369a1;
+  --tier-b-bg: rgba(3, 105, 161, 0.12);
+  --tier-b-border: rgba(3, 105, 161, 0.38);
+  --tier-c: #475569;
+  --tier-c-bg: rgba(71, 85, 105, 0.12);
+  --tier-c-border: rgba(71, 85, 105, 0.34);
+  --tier-d: #52525b;
+  --tier-d-bg: rgba(82, 82, 91, 0.12);
+  --tier-d-border: rgba(82, 82, 91, 0.34);
+
+  --cost-1: #64748b;
+  --cost-2: #15803d;
+  --cost-3: #1d4ed8;
+  --cost-4: #7c3aed;
+  --cost-5: #b45309;
+  --cost-7: #be185d;
+
+  --shadow-card: 0 2px 10px rgba(24, 22, 31, 0.06);
+  --shadow-hud: 0 6px 20px rgba(24, 22, 31, 0.09), 0 0 0 1px rgba(24, 22, 31, 0.05);
+  --shadow-glow: 0 0 0 2px rgba(109, 40, 217, 0.28);
+
+  --scrollbar-thumb: #bfb4a3;
+  --scrollbar-track: #efe9df;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PRESET 4: COBALT BENTO — Deep Navy (#060a12) & Frost Cyan
+   Crisp flat minimal bento layout with compact spacing & indigo
+   ═══════════════════════════════════════════════════════════════ */
+:root[data-design='cobalt'],
+.hv-app[data-design='cobalt'] {
+  color-scheme: dark;
+
+  --bg-void: #04070d;
+  --bg-obsidian: #060a12;
+  --bg-obsidian-mid: #0b1220;
+  --bg-obsidian-deep: #0f182b;
+  --page-bg: #060a12;
+
+  --surface-glass: #0b1220;
+  --surface-glass-heavy: #090f1b;
+  --surface-card: #0b1220;
+  --surface-card-hover: #101a2e;
+  --surface-control: #111c32;
+  --surface-control-hover: #172642;
+  --surface-inset: #060a12;
+
+  --topbar-bg: #080d17;
+  --topbar-shadow: none;
+  --topbar-blur: none;
+  --nav-bg: #0d1526;
+  --nav-hover-bg: rgba(56, 189, 248, 0.1);
+  --nav-active-bg: linear-gradient(135deg var(--in-oklab), rgba(79, 70, 229, 0.45), rgba(56, 189, 248, 0.24));
+  --nav-active-color: #f0f9ff;
+  --nav-active-shadow: none;
+  --mobile-nav-bg: rgba(8, 13, 23, 0.98);
+  --mobile-nav-shadow: 0 -4px 18px rgba(0, 0, 0, 0.55);
+
+  --hud-base: #0b1220;
+  --hud-blur: blur(8px);
+  --canvas-bg: #050911;
+  --canvas-shadow: none;
+  --arena-ring-border: rgba(56, 189, 248, 0.15);
+  --arena-ring-bg: radial-gradient(circle, rgba(99, 102, 241, 0.08), transparent 68%);
+  --arena-watermark: rgba(125, 211, 252, 0.3);
+
+  --card-bg: #0b1220;
+  --kpi-bg: #0b1220;
+  --comp-hero-bg: linear-gradient(135deg var(--in-oklab), rgba(79, 70, 229, 0.22), #0b1220);
+  --coach-bg: linear-gradient(145deg var(--in-oklab), rgba(56, 189, 248, 0.1), #0b1220);
+  --craftable-bg: linear-gradient(135deg var(--in-oklab), rgba(52, 211, 153, 0.14), #0b1220);
+
+  --surface-subtle: #10192b;
+  --surface-row: #09101d;
+  --surface-row-hi: rgba(56, 189, 248, 0.12);
+  --surface-chip: #0a111f;
+  --surface-shop: #09101c;
+  --surface-expand: #070c16;
+  --surface-pill: #0d1626;
+  --surface-picker: #080e19;
+  --surface-popover: #0d1628;
+  --hex-board-bg: #070c16;
+  --hex-empty-bg: #142038;
+  --track-bg: rgba(148, 163, 184, 0.16);
+
+  --dialog-bg: #0b1220;
+  --dialog-shadow: 0 20px 56px rgba(2, 6, 14, 0.78);
+  --dialog-backdrop: rgba(3, 6, 12, 0.74);
+  --dropzone-bg: #09101d;
+  --dropzone-hover-bg: #111d34;
+
+  --amethyst-300: #7dd3fc;
+  --amethyst-400: #38bdf8;
+  --amethyst-500: #0ea5e9;
+  --amethyst-600: #4f46e5;
+  --amethyst-700: #3730a3;
+  --amethyst-soft: rgba(56, 189, 248, 0.14);
+  --amethyst-soft-strong: rgba(56, 189, 248, 0.24);
+  --amethyst-glow: rgba(56, 189, 248, 0.26);
+
+  --btn-primary-bg: #38bdf8;
+  --btn-primary-bg-hover: #7dd3fc;
+  --btn-primary-border: #7dd3fc;
+  --btn-primary-color: #04111f;
+  --btn-primary-shadow: none;
+  --btn-pressed-color: #e0f2fe;
+
+  --step-bg: rgba(56, 189, 248, 0.12);
+  --step-hover-bg: rgba(56, 189, 248, 0.26);
+  --step-hover-color: #f0f9ff;
+
+  --callout-bg: rgba(79, 70, 229, 0.24);
+  --finish-bg: rgba(48, 34, 12, 0.55);
+  --finish-hover-bg: rgba(74, 52, 16, 0.72);
+  --finish-border: rgba(251, 191, 36, 0.42);
+  --finish-color: #fde68a;
+  --finish-hover-color: #ffffff;
+
+  --border-subtle: rgba(56, 189, 248, 0.14);
+  --border-default: rgba(56, 189, 248, 0.25);
+  --border-strong: rgba(56, 189, 248, 0.55);
+  --border-focus: #38bdf8;
+  --specular-top: none;
+
+  --text-primary: #f0f6ff;
+  --text-secondary: #c2d4ed;
+  --text-muted: #86a0c4;
+  --text-dim: #617a9e;
+
+  --badge-buy-bg: #38bdf8;
+  --badge-buy-fg: #04111f;
+
+  --tier-a: #38bdf8;
+  --tier-a-bg: rgba(56, 189, 248, 0.16);
+  --tier-a-border: rgba(56, 189, 248, 0.45);
+  --tier-b: #818cf8;
+  --tier-b-bg: rgba(129, 140, 248, 0.16);
+  --tier-b-border: rgba(129, 140, 248, 0.42);
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 11px;
+
+  --shadow-card: none;
+  --shadow-hud: 0 8px 24px rgba(2, 6, 14, 0.55);
+  --shadow-glow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+
+  --scrollbar-thumb: #274166;
+  --scrollbar-track: #060a12;
+}
+
 /* Forced Colors (Windows High Contrast) accessibility fallback */
 @media (forced-colors: active) {
-  :root {
+  :root,
+  :root[data-design],
+  .hv-app[data-design] {
     --border-subtle: CanvasText;
     --border-default: CanvasText;
     --border-strong: Highlight;

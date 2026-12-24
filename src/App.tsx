@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef, useId } from 'react';
 import {
   Layers,
   Trophy,
@@ -8,6 +8,8 @@ import {
   Lock,
   ScanEye,
   Database,
+  Palette,
+  Check,
 } from 'lucide-react';
 import type {
   LiveGameState,
@@ -33,6 +35,67 @@ import { DataSourcesModal } from './components/DataSourcesModal';
 import { PostMatchSummaryModal } from './components/PostMatchSummaryModal';
 
 type TabId = 'overlay' | 'comps' | 'history' | 'items' | 'augments' | 'unlocks';
+type DesignPreset = 'obsidian' | 'jade' | 'ivory' | 'cobalt';
+
+const DESIGN_STORAGE_KEY = 'hexveil_design_preset_v1';
+
+interface DesignOption {
+  id: DesignPreset;
+  label: string;
+  layoutHint: string;
+  swatchBg: string;
+  swatchAccent: string;
+  themeColor: string;
+}
+
+const DESIGN_OPTIONS: DesignOption[] = [
+  {
+    id: 'obsidian',
+    label: 'Obsidian',
+    layoutHint: 'Glass · Top Nav',
+    swatchBg: '#0d0917',
+    swatchAccent: '#a855f7',
+    themeColor: '#0d0818',
+  },
+  {
+    id: 'jade',
+    label: 'Jade Rail',
+    layoutHint: 'Flat · Left Rail',
+    swatchBg: '#0a0e11',
+    swatchAccent: '#10b981',
+    themeColor: '#0a0e11',
+  },
+  {
+    id: 'ivory',
+    label: 'Ivory Light',
+    layoutHint: 'Paper · Light',
+    swatchBg: '#f6f3ee',
+    swatchAccent: '#6d28d9',
+    themeColor: '#f6f3ee',
+  },
+  {
+    id: 'cobalt',
+    label: 'Cobalt Bento',
+    layoutHint: 'Navy · Bento',
+    swatchBg: '#060a12',
+    swatchAccent: '#38bdf8',
+    themeColor: '#060a12',
+  },
+];
+
+function isValidDesign(val: string | null): val is DesignPreset {
+  return val === 'obsidian' || val === 'jade' || val === 'ivory' || val === 'cobalt';
+}
+
+function loadSavedDesign(): DesignPreset {
+  try {
+    const saved = window.localStorage.getItem(DESIGN_STORAGE_KEY);
+    if (isValidDesign(saved)) return saved;
+  } catch {
+    // Ignore storage access errors in restricted privacy contexts
+  }
+  return 'obsidian';
+}
 
 export default function App() {
   const isElectronOverlay = useMemo(() => {
@@ -41,6 +104,11 @@ export default function App() {
   }, []);
 
   const [tab, setTab] = useState<TabId>('overlay');
+  const [design, setDesign] = useState<DesignPreset>(() => loadSavedDesign());
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themePickerRef = useRef<HTMLDivElement | null>(null);
+  const themeMenuId = useId();
+
   const [snapshot, setSnapshot] = useState<SetSnapshot>(() => getBundledSnapshot());
   const [syncing, setSyncing] = useState(false);
   const [syncLabel, setSyncLabel] = useState('MetaTFT Live');
@@ -66,6 +134,55 @@ export default function App() {
   const [postMatchAuto, setPostMatchAuto] = useState(false);
   const [activeStream, setActiveStream] = useState<MediaStream | null>(null);
   const hiddenVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const activeDesign = useMemo(
+    () => DESIGN_OPTIONS.find((opt) => opt.id === design) ?? DESIGN_OPTIONS[0],
+    [design]
+  );
+
+  // Sync design preset to document root (so body & top-layer <dialog> inherit theme) + localStorage
+  useEffect(() => {
+    document.documentElement.dataset.design = design;
+    try {
+      window.localStorage.setItem(DESIGN_STORAGE_KEY, design);
+    } catch {
+      // Ignore storage write errors
+    }
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) {
+      meta.content = activeDesign.themeColor;
+    }
+  }, [design, activeDesign.themeColor]);
+
+  // Keep selected theme synchronized across open tabs / Electron companion & overlay windows
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === DESIGN_STORAGE_KEY && isValidDesign(e.newValue)) {
+        setDesign(e.newValue);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // Light-dismiss theme selector on outside click or Escape key
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (themePickerRef.current && !themePickerRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setThemeMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [themeMenuOpen]);
 
   // Add transparent overlay class when running in Electron overlay window
   useEffect(() => {
@@ -256,7 +373,10 @@ export default function App() {
   ];
 
   return (
-    <div className="hv-app">
+    <div
+      className={`hv-app ${isElectronOverlay ? 'is-overlay' : ''}`}
+      data-design={design}
+    >
       {!isElectronOverlay && (
         <header className="hv-topbar">
           <div className="hv-brand">
@@ -288,7 +408,7 @@ export default function App() {
           <div className="hv-actions">
             <button
               type="button"
-              className="hv-btn"
+              className="hv-btn hv-sync-btn"
               onClick={() => setSourcesOpen(true)}
               title="Data Sources & Live Sync"
               aria-label={`Data Sources: ${syncLabel}`}
@@ -296,6 +416,68 @@ export default function App() {
               <span className={`hv-sync-dot ${syncing ? 'syncing' : ''}`} />
               <span className="hv-sync-label">{syncLabel}</span>
             </button>
+
+            <div className="hv-theme-picker" ref={themePickerRef}>
+              <button
+                type="button"
+                className="hv-btn hv-theme-trigger"
+                onClick={() => setThemeMenuOpen((prev) => !prev)}
+                aria-expanded={themeMenuOpen}
+                aria-controls={themeMenuId}
+                title={`Theme & Layout: ${activeDesign.label}`}
+                aria-label={`Switch theme and layout (current: ${activeDesign.label})`}
+              >
+                <Palette size={14} />
+                <span className="hv-theme-label">{activeDesign.label}</span>
+                <span
+                  className="hv-theme-dot"
+                  style={{ background: activeDesign.swatchAccent }}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {themeMenuOpen && (
+                <div
+                  id={themeMenuId}
+                  className="hv-theme-menu"
+                  role="group"
+                  aria-label="Theme and layout presets"
+                >
+                  <div className="hv-theme-menu-head">Theme &amp; Layout</div>
+                  {DESIGN_OPTIONS.map((opt) => {
+                    const selected = opt.id === design;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className={`hv-theme-option ${selected ? 'active' : ''}`}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          setDesign(opt.id);
+                          setThemeMenuOpen(false);
+                        }}
+                      >
+                        <span
+                          className="hv-theme-swatch"
+                          style={{ background: opt.swatchBg }}
+                          aria-hidden="true"
+                        >
+                          <span
+                            className="hv-theme-swatch-accent"
+                            style={{ background: opt.swatchAccent }}
+                          />
+                        </span>
+                        <span className="hv-theme-opt-text">
+                          <span className="hv-theme-opt-name">{opt.label}</span>
+                          <span className="hv-theme-opt-hint">{opt.layoutHint}</span>
+                        </span>
+                        {selected && <Check size={13} className="hv-theme-check" aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
