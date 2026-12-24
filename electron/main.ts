@@ -113,6 +113,19 @@ function startRiotWatcher() {
       if (!overlayWin) createOverlayWindow();
       overlayWin?.showInactive();
     }
+
+    // Auto-trigger post-match coaching summary when a live TFT match ends
+    if (!status.inGame && wasInGame) {
+      academyWin?.webContents.send('hexveil:match-ended', {
+        endedAt: new Date().toISOString(),
+        lastStage: status.estimatedStage,
+      });
+      overlayWin?.webContents.send('hexveil:match-ended', {
+        endedAt: new Date().toISOString(),
+        lastStage: status.estimatedStage,
+      });
+      academyWin?.show();
+    }
     wasInGame = status.inGame;
   }, 3500);
 }

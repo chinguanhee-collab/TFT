@@ -186,3 +186,55 @@ export interface ScanDetectionResult {
   frameHeight: number;
   durationMs: number;
 }
+
+export interface MatchRoundSnapshot {
+  stage: string;
+  level: number;
+  gold: number;
+  hp: number;
+  streak: number;
+  boardCount: number;
+  slammedItems: number;
+  looseComponents: number;
+  econCallout: string;
+  recordedAt: string;
+}
+
+export type MatchGrade = 'S+' | 'S' | 'A' | 'B' | 'C';
+
+export interface MatchCoachingSummary {
+  grade: MatchGrade;
+  headline: string;
+  scores: {
+    econ: number; // 0..100
+    items: number; // 0..100
+    board: number; // 0..100
+  };
+  strengths: string[];
+  improvements: string[];
+}
+
+export interface MatchRecord {
+  id: string;
+  playedAt: string;
+  patch: string;
+  placement: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  lpDelta: number;
+  durationMin: number;
+  finalStage: string;
+  finalLevel: number;
+  finalGold: number;
+  finalHp: number;
+  compId: string | null;
+  compName: string;
+  compTier: TierRank;
+  compStyle: CompStyle;
+  units: OwnedUnit[];
+  looseComponents: string[];
+  augments: string[];
+  activeTraits: { traitId: string; count: number }[];
+  rounds: MatchRoundSnapshot[];
+  source: 'live-auto' | 'manual' | 'sample';
+  summary: MatchCoachingSummary;
+}
+

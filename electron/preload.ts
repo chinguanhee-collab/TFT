@@ -6,6 +6,7 @@ export interface HexveilDesktopApi {
   getGameWindowSourceId: () => Promise<string | null>;
   onGameStatus: (cb: (payload: { inGame: boolean; stage?: string | null }) => void) => () => void;
   onTriggerScan: (cb: () => void) => () => void;
+  onMatchEnded: (cb: (payload: { endedAt: string; lastStage?: string | null }) => void) => () => void;
 }
 
 const api: HexveilDesktopApi = {
@@ -27,6 +28,16 @@ const api: HexveilDesktopApi = {
     const handler = () => cb();
     ipcRenderer.on('hexveil:trigger-scan', handler);
     return () => ipcRenderer.removeListener('hexveil:trigger-scan', handler);
+  },
+  onMatchEnded: (cb) => {
+    const handler = (
+      _event: Electron.IpcRendererEvent,
+      payload: { endedAt: string; lastStage?: string | null }
+    ) => {
+      cb(payload);
+    };
+    ipcRenderer.on('hexveil:match-ended', handler);
+    return () => ipcRenderer.removeListener('hexveil:match-ended', handler);
   },
 };
 

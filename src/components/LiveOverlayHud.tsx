@@ -19,6 +19,7 @@ import {
   Heart,
   Flame,
   Shield,
+  Flag,
 } from 'lucide-react';
 import type { LiveGameState, SetSnapshot, SituationalAdvice, OwnedUnit } from '../types/tft';
 import { BASE_COMPONENTS, COMPONENT_SHORT, MATCH_SCENARIOS, SHOP_ODDS_BY_LEVEL } from '../data/set19-rules';
@@ -32,6 +33,8 @@ interface LiveOverlayHudProps {
   advice: SituationalAdvice;
   onUpdateState: (updater: (prev: LiveGameState) => LiveGameState) => void;
   onOpenScanner: () => void;
+  onFinishMatch: () => void;
+  recordedStagesCount: number;
   activeStream: MediaStream | null;
   onStopStream: () => void;
   isElectronOverlay?: boolean;
@@ -69,6 +72,8 @@ export function LiveOverlayHud({
   advice,
   onUpdateState,
   onOpenScanner,
+  onFinishMatch,
+  recordedStagesCount,
   activeStream,
   onStopStream,
   isElectronOverlay = false,
@@ -317,6 +322,16 @@ export function LiveOverlayHud({
                 <ScanEye size={12} /> Live Screen / Screenshot
               </button>
             )}
+            <button
+              type="button"
+              className="hv-btn hv-btn-xs hv-finish-btn"
+              onClick={onFinishMatch}
+              title="Finish match, save collected stage data, and view a short How to Improve coaching summary"
+            >
+              <span className="hv-rec-dot" />
+              <Flag size={11} />
+              <span>Finish ({recordedStagesCount})</span>
+            </button>
           </div>
 
           <div className="hv-hud-controls">
@@ -428,7 +443,11 @@ export function LiveOverlayHud({
                 <button
                   type="button"
                   className="hv-step-btn"
-                  onClick={() => onUpdateState((p) => ({ ...p, hp: Math.max(1, p.hp - 10) }))}
+                  onClick={() => {
+                    const nextHp = Math.max(0, gameState.hp - 10);
+                    onUpdateState((p) => ({ ...p, hp: nextHp }));
+                    if (nextHp === 0) onFinishMatch();
+                  }}
                   aria-label="Subtract 10 HP"
                 >−</button>
                 <span className="mono">{gameState.hp}</span>

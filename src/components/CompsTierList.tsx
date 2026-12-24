@@ -35,7 +35,7 @@ export function CompsTierList({
   const [tierFilter, setTierFilter] = useState<'ALL' | TierRank>('ALL');
   const [styleFilter, setStyleFilter] = useState<'ALL' | CompStyle>('ALL');
   const [query, setQuery] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>(snapshot.comps[0]?.id ?? null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const ownedSet = useMemo(() => new Set(gameState.units.map((u) => u.championId)), [gameState.units]);
 
@@ -114,8 +114,8 @@ export function CompsTierList({
         </div>
       </div>
 
-      {/* Comps Tier List */}
-      <div className="hv-comp-list">
+      {/* Compact Comps Tier List (Extra Info Lives in Drop-Down) */}
+      <div className="hv-comp-list compact">
         {scoredComps.map(({ comp, rec }) => {
           const isPinned = gameState.pinnedCompId === comp.id;
           const isExpanded = expandedId === comp.id;
@@ -123,36 +123,34 @@ export function CompsTierList({
           const starSet = new Set(comp.threeStarTargets);
 
           return (
-            <article key={comp.id} className={`hv-comp-card ${isPinned ? 'pinned' : ''}`}>
+            <article key={comp.id} className={`hv-comp-card ${isPinned ? 'pinned' : ''} ${isExpanded ? 'expanded' : ''}`}>
               <div
-                className="hv-comp-row"
+                className="hv-comp-row compact"
                 onClick={() => setExpandedId(isExpanded ? null : comp.id)}
               >
                 {/* Left: Tier + Name + Style */}
                 <div className="hv-comp-id">
-                  <span className={`hv-tier ${comp.tier}`}>{comp.tier}</span>
+                  <span className={`hv-tier sm ${comp.tier}`}>{comp.tier}</span>
                   <div className="hv-comp-meta">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                       <h2>{comp.name}</h2>
-                      {comp.trend === 'up' && <TrendingUp size={13} color="var(--ok)" aria-label="Rising" />}
-                      {comp.trend === 'down' && <TrendingDown size={13} color="var(--danger)" aria-label="Falling" />}
+                      {comp.trend === 'up' && <TrendingUp size={12} color="var(--ok)" aria-label="Rising" />}
+                      {comp.trend === 'down' && <TrendingDown size={12} color="var(--danger)" aria-label="Falling" />}
                     </div>
                     <div className="hv-tag-row">
                       <span className="hv-tag">{comp.style}</span>
+                      <span className={`hv-tag mono ${comp.avgPlace <= 4.35 ? 'ok' : ''}`}>
+                        Avg {comp.avgPlace.toFixed(2)}
+                      </span>
                       {rec.matchScore >= 52 && (
                         <span className="hv-tag ok mono">{rec.matchScore}% Fit</span>
-                      )}
-                      {comp.unlocks.length > 0 && (
-                        <span className="hv-tag" title="Uses Set 19 Unlockable champions">
-                          <Lock size={9} style={{ verticalAlign: -1 }} /> {comp.unlocks.length}
-                        </span>
                       )}
                     </div>
                   </div>
                 </div>
 
-                {/* Middle: Unit Portraits + BIS Mini-Items */}
-                <div className="hv-comp-units">
+                {/* Middle: Compact Character Portraits Strip (No Extra Text Clutter) */}
+                <div className="hv-comp-units compact">
                   {comp.units.map((uId) => {
                     const champ = snapshot.champions[uId];
                     if (!champ) return null;
@@ -161,10 +159,9 @@ export function CompsTierList({
                       <ChampIcon
                         key={uId}
                         champion={champ}
-                        size={40}
+                        size={34}
                         stars={is3Star ? 3 : undefined}
                         showStarPip={is3Star}
-                        showName
                         owned={ownedSet.has(uId)}
                         items={buildMap.get(uId)}
                         allItems={snapshot.items}
@@ -173,27 +170,9 @@ export function CompsTierList({
                   })}
                 </div>
 
-                {/* Right: Ranked Stats (MetaTFT) */}
-                <div className="hv-comp-stats">
-                  <div className="hv-stat-col">
-                    <span className={`hv-stat-val ${comp.avgPlace <= 4.35 ? 'good' : ''}`}>
-                      {comp.avgPlace.toFixed(2)}
-                    </span>
-                    <span className="hv-stat-lbl">Avg</span>
-                  </div>
-                  <div className="hv-stat-col">
-                    <span className="hv-stat-val">{comp.top4Rate}%</span>
-                    <span className="hv-stat-lbl">Top 4</span>
-                  </div>
-                  <div className="hv-stat-col">
-                    <span className="hv-stat-val">{comp.winRate}%</span>
-                    <span className="hv-stat-lbl">Win</span>
-                  </div>
-                </div>
-
-                {/* Actions */}
+                {/* Actions: Pin + Details Dropdown */}
                 <div
-                  style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+                  className="hv-comp-actions"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
@@ -202,25 +181,47 @@ export function CompsTierList({
                     onClick={() => onPinComp(isPinned ? null : comp.id)}
                     title={isPinned ? 'Unpin from Overlay' : 'Pin to Overlay'}
                   >
-                    {isPinned ? <PinOff size={12} /> : <Pin size={12} />}
+                    {isPinned ? <PinOff size={11} /> : <Pin size={11} />}
                     {isPinned ? 'Pinned' : 'Pin'}
                   </button>
                   <button
                     type="button"
-                    className="hv-btn hv-btn-icon hv-btn-xs"
+                    className="hv-btn hv-btn-xs"
                     onClick={() => setExpandedId(isExpanded ? null : comp.id)}
-                    aria-label={isExpanded ? 'Collapse details' : 'Expand details'}
+                    aria-label={isExpanded ? 'Hide comp details' : 'Show comp details'}
                     aria-expanded={isExpanded}
                   >
-                    {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                    <span>Details</span>
+                    {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                   </button>
                 </div>
               </div>
 
-              {/* Expanded Tactical View: 4x7 Hex Board + Carry BIS + Traits + Unlocks */}
+              {/* Drop-Down Panel: Full Stats, 4x7 Hex Board, Carry BIS, Traits & Unlocks */}
               {isExpanded && (
                 <div className="hv-comp-expand">
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div className="hv-comp-dropdown-stats">
+                      <div className="hv-mini-stat">
+                        <span className="hv-stat-lbl">Avg Place</span>
+                        <span className={`hv-stat-val ${comp.avgPlace <= 4.35 ? 'good' : ''}`}>
+                          {comp.avgPlace.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="hv-mini-stat">
+                        <span className="hv-stat-lbl">Top 4</span>
+                        <span className="hv-stat-val">{comp.top4Rate}%</span>
+                      </div>
+                      <div className="hv-mini-stat">
+                        <span className="hv-stat-lbl">Win Rate</span>
+                        <span className="hv-stat-val">{comp.winRate}%</span>
+                      </div>
+                      <div className="hv-mini-stat">
+                        <span className="hv-stat-lbl">Your Fit</span>
+                        <span className="hv-stat-val good">{rec.matchScore}%</span>
+                      </div>
+                    </div>
+
                     <div className="hv-dock-head">
                       <span className="hv-section-kicker">Optimal Positioning</span>
                       <button

@@ -2,26 +2,37 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   Layers,
   Trophy,
+  History,
   Hammer,
   Sparkles,
   Lock,
   ScanEye,
   Database,
 } from 'lucide-react';
-import type { LiveGameState, ScanDetectionResult, SetSnapshot } from './types/tft';
+import type {
+  LiveGameState,
+  MatchRecord,
+  MatchRoundSnapshot,
+  ScanDetectionResult,
+  SetSnapshot,
+} from './types/tft';
 import { MATCH_SCENARIOS } from './data/set19-rules';
 import { fetchLiveSet19Data, getBundledSnapshot } from './services/tftDataService';
 import { evaluateSituation } from './engine/advisorEngine';
 import { scanGameFrame } from './engine/visionScanner';
+import { upsertRoundSnapshot } from './engine/matchAnalyzer';
+import { loadMatchHistory, saveMatchHistory } from './services/matchHistoryService';
 import { LiveOverlayHud } from './components/LiveOverlayHud';
 import { CompsTierList } from './components/CompsTierList';
+import { MatchHistoryPanel } from './components/MatchHistoryPanel';
 import { ItemMatrix } from './components/ItemMatrix';
 import { AugmentsPanel } from './components/AugmentsPanel';
 import { UnlocksPanel } from './components/UnlocksPanel';
 import { LiveScannerModal } from './components/LiveScannerModal';
 import { DataSourcesModal } from './components/DataSourcesModal';
+import { PostMatchSummaryModal } from './components/PostMatchSummaryModal';
 
-type TabId = 'overlay' | 'comps' | 'items' | 'augments' | 'unlocks';
+type TabId = 'overlay' | 'comps' | 'history' | 'items' | 'augments' | 'unlocks';
 
 export default function App() {
   const isElectronOverlay = useMemo(() => {
@@ -39,8 +50,20 @@ export default function App() {
     lastScanAt: new Date().toISOString(),
   }));
 
+  const [matches, setMatches] = useState<MatchRecord[]>(() =>
+    loadMatchHistory(getBundledSnapshot())
+  );
+  const [recordedRounds, setRecordedRounds] = useState<MatchRoundSnapshot[]>(() => {
+    const initSnap = getBundledSnapshot();
+    const initState = MATCH_SCENARIOS[0].state;
+    const initAdvice = evaluateSituation(initState, initSnap);
+    return upsertRoundSnapshot([], initState, initAdvice);
+  });
+
   const [scannerOpen, setScannerOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [postMatchOpen, setPostMatchOpen] = useState(false);
+  const [postMatchAuto, setPostMatchAuto] = useState(false);
   const [activeStream, setActiveStream] = useState<MediaStream | null>(null);
   const hiddenVideoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -53,6 +76,19 @@ export default function App() {
       document.body.classList.remove('electron-overlay');
     };
   }, [isElectronOverlay]);
+
+  // Wrapped state updater that continuously collects stage telemetry for the active match
+  const handleUpdateGameState = useCallback(
+    (updater: (prev: LiveGameState) => LiveGameState) => {
+      setGameState((prev) => {
+        const next = updater(prev);
+        const nextAdvice = evaluateSituation(next, snapshot);
+        setRecordedRounds((prevRounds) => upsertRoundSnapshot(prevRounds, next, nextAdvice));
+        return next;
+      });
+    },
+    [snapshot]
+  );
 
   const handleSyncLive = useCallback(async () => {
     setSyncing(true);
@@ -87,16 +123,17 @@ export default function App() {
 
   const handleApplyScan = useCallback(
     (res: ScanDetectionResult, source: 'screen-vision' | 'screenshot') => {
-      setGameState((prev) => ({
+      handleUpdateGameState((prev) => ({
         ...prev,
         detectionSource: source,
         lastScanAt: new Date().toISOString(),
+        stage: res.stageGuess ?? prev.stage,
         shop: res.detectedShop.some(Boolean) ? res.detectedShop : prev.shop,
         components: res.detectedComponents.length > 0 ? res.detectedComponents : prev.components,
         units: res.detectedUnits.length > 0 ? res.detectedUnits : prev.units,
       }));
     },
-    []
+    [handleUpdateGameState]
   );
 
   // Periodic live frame CV scan when window capture stream is active
@@ -127,13 +164,13 @@ export default function App() {
     };
   }, [activeStream, snapshot, handleApplyScan]);
 
-  // Listen to Electron desktop bridge events (hotkeys + LCU game state)
+  // Listen to Electron desktop bridge events (hotkeys + LCU game state + auto match-end)
   useEffect(() => {
     const bridge = (window as any).hexveilDesktop;
     if (!bridge) return;
     const unsubStatus = bridge.onGameStatus?.((payload: { stage?: string; inGame?: boolean }) => {
       if (payload?.stage) {
-        setGameState((prev) => ({
+        handleUpdateGameState((prev) => ({
           ...prev,
           stage: payload.stage ?? prev.stage,
           detectionSource: 'lcu+vision',
@@ -143,11 +180,16 @@ export default function App() {
     const unsubScan = bridge.onTriggerScan?.(() => {
       setScannerOpen(true);
     });
+    const unsubMatchEnd = bridge.onMatchEnded?.(() => {
+      setPostMatchAuto(true);
+      setPostMatchOpen(true);
+    });
     return () => {
       unsubStatus?.();
       unsubScan?.();
+      unsubMatchEnd?.();
     };
-  }, []);
+  }, [handleUpdateGameState]);
 
   const handleStopStream = useCallback(() => {
     activeStream?.getTracks().forEach((t) => t.stop());
@@ -157,19 +199,59 @@ export default function App() {
   const advice = useMemo(() => evaluateSituation(gameState, snapshot), [gameState, snapshot]);
 
   const handlePinComp = (compId: string | null) => {
-    setGameState((prev) => ({ ...prev, pinnedCompId: compId }));
+    handleUpdateGameState((prev) => ({ ...prev, pinnedCompId: compId }));
   };
 
   const handleOpenInOverlay = (compId: string) => {
-    setGameState((prev) => ({ ...prev, pinnedCompId: compId }));
+    handleUpdateGameState((prev) => ({ ...prev, pinnedCompId: compId }));
+    setTab('overlay');
+  };
+
+  const handleSaveMatch = (record: MatchRecord, goToHistory: boolean) => {
+    setMatches((prev) => {
+      const next = [record, ...prev];
+      saveMatchHistory(next);
+      return next;
+    });
+    setPostMatchOpen(false);
+    setPostMatchAuto(false);
+    // Start fresh round collector for next match
+    setRecordedRounds(upsertRoundSnapshot([], gameState, advice));
+    if (goToHistory) {
+      setTab('history');
+    }
+  };
+
+  const handleDeleteMatch = (matchId: string) => {
+    setMatches((prev) => {
+      const next = prev.filter((m) => m.id !== matchId);
+      saveMatchHistory(next);
+      return next;
+    });
+  };
+
+  const handleLoadMatchInOverlay = (match: MatchRecord) => {
+    handleUpdateGameState((prev) => ({
+      ...prev,
+      stage: match.finalStage,
+      level: match.finalLevel,
+      gold: match.finalGold,
+      hp: Math.max(1, match.finalHp),
+      pinnedCompId: match.compId,
+      units: match.units.map((u) => ({ ...u, items: [...u.items] })),
+      components: [...match.looseComponents],
+      augments: [...match.augments],
+      detectionSource: 'manual',
+    }));
     setTab('overlay');
   };
 
   const navItems: { id: TabId; label: string; icon: typeof Layers }[] = [
     { id: 'overlay', label: 'Overlay', icon: Layers },
     { id: 'comps', label: 'Comps', icon: Trophy },
+    { id: 'history', label: 'History', icon: History },
     { id: 'items', label: 'Items', icon: Hammer },
-    { id: 'augments', label: 'Augments', icon: Sparkles },
+    { id: 'augments', label: 'Augs', icon: Sparkles },
     { id: 'unlocks', label: 'Unlocks', icon: Lock },
   ];
 
@@ -243,8 +325,13 @@ export default function App() {
             snapshot={snapshot}
             gameState={gameState}
             advice={advice}
-            onUpdateState={setGameState}
+            onUpdateState={handleUpdateGameState}
             onOpenScanner={() => setScannerOpen(true)}
+            onFinishMatch={() => {
+              setPostMatchAuto(false);
+              setPostMatchOpen(true);
+            }}
+            recordedStagesCount={recordedRounds.length}
             activeStream={activeStream}
             onStopStream={handleStopStream}
             isElectronOverlay={isElectronOverlay}
@@ -257,6 +344,20 @@ export default function App() {
             gameState={gameState}
             onPinComp={handlePinComp}
             onOpenInOverlay={handleOpenInOverlay}
+          />
+        )}
+
+        {!isElectronOverlay && tab === 'history' && (
+          <MatchHistoryPanel
+            snapshot={snapshot}
+            matches={matches}
+            recordedStagesCount={recordedRounds.length}
+            onLogCurrentMatch={() => {
+              setPostMatchAuto(false);
+              setPostMatchOpen(true);
+            }}
+            onLoadMatchInOverlay={handleLoadMatchInOverlay}
+            onDeleteMatch={handleDeleteMatch}
           />
         )}
 
@@ -281,7 +382,7 @@ export default function App() {
                 aria-current={tab === item.id ? 'page' : undefined}
                 onClick={() => setTab(item.id)}
               >
-                <Icon size={18} />
+                <Icon size={17} />
                 <span>{item.label}</span>
               </button>
             );
@@ -317,6 +418,17 @@ export default function App() {
         snapshot={snapshot}
         syncing={syncing}
         onSyncNow={handleSyncLive}
+      />
+
+      <PostMatchSummaryModal
+        open={postMatchOpen}
+        onClose={() => setPostMatchOpen(false)}
+        snapshot={snapshot}
+        gameState={gameState}
+        advice={advice}
+        recordedRounds={recordedRounds}
+        autoTriggered={postMatchAuto}
+        onSaveMatch={handleSaveMatch}
       />
     </div>
   );
