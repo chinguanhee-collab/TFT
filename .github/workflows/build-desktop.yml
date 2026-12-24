@@ -14,19 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            platform: win
-            build_cmd: npm run dist:win
-          - os: macos-latest
-            platform: mac
-            build_cmd: npm run dist:mac
-
-    runs-on: ${{ matrix.os }}
+  build-windows:
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -43,49 +32,80 @@ jobs:
       - name: Compile Web + Electron Overlay
         run: npm run electron:build
 
-      - name: Package Desktop Installer
+      - name: Package Windows Installers (.exe)
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: ${{ matrix.build_cmd }}
+        run: npm run dist:win
 
-      - name: Upload ${{ matrix.platform }} installer artifacts
+      - name: Upload Windows installer artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: hexveil-desktop-${{ matrix.platform }}
-          path: |
-            release/*.exe
-            release/*.dmg
+          name: hexveil-desktop-win
+          path: release/*.exe
           if-no-files-found: error
 
-  publish-release:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download Windows & macOS installers
-        uses: actions/download-artifact@v4
-        with:
-          path: installers
-          merge-multiple: true
-
-      - name: Publish to GitHub Releases
+      - name: Publish Windows Installers to GitHub Releases
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          TAG="${GITHUB_REF_TYPE}"
-          if [ "$TAG" = "tag" ]; then
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             RELEASE_TAG="${GITHUB_REF_NAME}"
           else
             RELEASE_TAG="v${VERSION}"
           fi
-          ls -la installers/
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" installers/* --clobber
-          else
-            gh release create "$RELEASE_TAG" installers/* \
-              --title "HEXVEIL ${RELEASE_TAG} — PC Overlay & Mobile Companion" \
-              --notes "Download **HEXVEIL** for Windows (\`.exe\`) or macOS (\`.dmg\`) for the native transparent click-through TFT Set 19 overlay, or install the Phone PWA directly from GitHub Pages."
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --title "HEXVEIL ${RELEASE_TAG} — PC Overlay, Android Overlay & Mobile PWA" \
+              --notes "Download **HEXVEIL** for **Windows** (\`.exe\`), **macOS** (\`.dmg\`), or **Android** (\`.apk\` floating overlay)." || true
           fi
+          gh release upload "$RELEASE_TAG" release/*.exe --clobber
+
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compile Web + Electron Overlay
+        run: npm run electron:build
+
+      - name: Package macOS Installers (.dmg)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run dist:mac
+
+      - name: Upload macOS installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hexveil-desktop-mac
+          path: release/*.dmg
+          if-no-files-found: error
+
+      - name: Publish macOS Installers to GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+          else
+            RELEASE_TAG="v${VERSION}"
+          fi
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --title "HEXVEIL ${RELEASE_TAG} — PC Overlay, Android Overlay & Mobile PWA" \
+              --notes "Download **HEXVEIL** for **Windows** (\`.exe\`), **macOS** (\`.dmg\`), or **Android** (\`.apk\` floating overlay)." || true
+          fi
+          gh release upload "$RELEASE_TAG" release/*.dmg --clobber
