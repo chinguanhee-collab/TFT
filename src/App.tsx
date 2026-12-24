@@ -209,9 +209,10 @@ export default function App() {
               className="hv-btn"
               onClick={() => setSourcesOpen(true)}
               title="Data Sources & Live Sync"
+              aria-label={`Data Sources: ${syncLabel}`}
             >
               <span className={`hv-sync-dot ${syncing ? 'syncing' : ''}`} />
-              <span>{syncLabel}</span>
+              <span className="hv-sync-label">{syncLabel}</span>
             </button>
 
             <button
@@ -226,7 +227,7 @@ export default function App() {
 
             <button
               type="button"
-              className="hv-btn hv-btn-icon"
+              className="hv-btn hv-btn-icon hv-db-btn"
               onClick={() => setSourcesOpen(true)}
               aria-label="Trusted data sources"
             >
@@ -269,12 +270,32 @@ export default function App() {
       </main>
 
       {!isElectronOverlay && (
+        <nav className="hv-mobile-nav" aria-label="Mobile navigation">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="hv-mobile-nav-btn"
+                aria-current={tab === item.id ? 'page' : undefined}
+                onClick={() => setTab(item.id)}
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
+      {!isElectronOverlay && (
         <footer className="hv-footer">
           <span>
-            HEXVEIL · Data via MetaTFT & Riot Data Dragon ({snapshot.ddragonVersion})
+            HEXVEIL · Data via MetaTFT &amp; Riot Data Dragon ({snapshot.ddragonVersion})
           </span>
           <span>
-            Not endorsed by Riot Games. League of Legends & Teamfight Tactics are trademarks of Riot Games, Inc.
+            Not endorsed by Riot Games. League of Legends &amp; Teamfight Tactics are trademarks of Riot Games, Inc.
           </span>
         </footer>
       )}

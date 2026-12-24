@@ -78,6 +78,7 @@ export function LiveOverlayHud({
   const [hudOpacity, setHudOpacity] = useState(0.9);
   const [showChampPicker, setShowChampPicker] = useState(false);
   const [showCompPicker, setShowCompPicker] = useState(false);
+  const [pickerCost, setPickerCost] = useState<number>(0);
   const [champSearch, setChampSearch] = useState('');
   const [activeScenarioId, setActiveScenarioId] = useState<string>(MATCH_SCENARIOS[0].id);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -107,10 +108,13 @@ export function LiveOverlayHud({
   const filteredChamps = useMemo(() => {
     const q = champSearch.trim().toLowerCase();
     return Object.values(snapshot.champions)
-      .filter((c) => !q || c.name.toLowerCase().includes(q))
-      .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name))
-      .slice(0, 24);
-  }, [snapshot.champions, champSearch]);
+      .filter((c) => {
+        if (pickerCost !== 0 && c.cost !== pickerCost) return false;
+        if (q && !c.name.toLowerCase().includes(q)) return false;
+        return true;
+      })
+      .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
+  }, [snapshot.champions, pickerCost, champSearch]);
 
   const handleLoadScenario = (scenarioId: string) => {
     const found = MATCH_SCENARIOS.find((s) => s.id === scenarioId);
@@ -281,17 +285,29 @@ export function LiveOverlayHud({
             <span className="hv-section-kicker">
               <Compass size={12} /> Scenario
             </span>
-            {MATCH_SCENARIOS.map((sc) => (
-              <button
-                key={sc.id}
-                type="button"
-                className="hv-pill"
-                aria-pressed={activeScenarioId === sc.id && gameState.detectionSource === 'simulator'}
-                onClick={() => handleLoadScenario(sc.id)}
-              >
-                {sc.label.split('•')[0].trim()} · {sc.tag.split('•')[0].trim()}
-              </button>
-            ))}
+            {MATCH_SCENARIOS.map((sc) => {
+              const leadChamp = snapshot.champions[sc.state.units[0]?.championId];
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  className="hv-pill"
+                  aria-pressed={activeScenarioId === sc.id && gameState.detectionSource === 'simulator'}
+                  onClick={() => handleLoadScenario(sc.id)}
+                >
+                  {leadChamp && (
+                    <img
+                      src={leadChamp.icon}
+                      alt=""
+                      width={16}
+                      height={16}
+                      style={{ borderRadius: 4, objectFit: 'cover' }}
+                    />
+                  )}
+                  {sc.label.split('•')[0].trim()}
+                </button>
+              );
+            })}
             {activeStream ? (
               <button type="button" className="hv-btn hv-btn-xs" onClick={onStopStream}>
                 <X size={12} /> Stop Capture
@@ -536,22 +552,36 @@ export function LiveOverlayHud({
               </div>
             )}
 
-            {/* Quick Pivot Options (Top 3 Situational Comps) */}
+            {/* Quick Pivot Options (Top 4 Situational Comps with Carry Portraits) */}
             <div className="hv-alt-comps" role="group" aria-label="Alternative comp pivots">
-              {advice.topComps.slice(0, 4).map((rec) => (
-                <button
-                  key={rec.comp.id}
-                  type="button"
-                  className={`hv-alt-chip ${activeComp?.comp.id === rec.comp.id ? 'selected' : ''}`}
-                  onClick={() => onUpdateState((p) => ({ ...p, pinnedCompId: rec.comp.id }))}
-                >
-                  <span className={`hv-tier sm ${rec.comp.tier}`} style={{ width: 16, height: 16, fontSize: 9 }}>
-                    {rec.comp.tier}
-                  </span>
-                  <span>{rec.comp.name}</span>
-                  <span className="mono" style={{ color: 'var(--ok)' }}>{rec.matchScore}%</span>
-                </button>
-              ))}
+              {advice.topComps.slice(0, 4).map((rec) => {
+                const carryId = rec.comp.builds[0]?.championId ?? rec.comp.units[0];
+                const carry = snapshot.champions[carryId];
+                return (
+                  <button
+                    key={rec.comp.id}
+                    type="button"
+                    className={`hv-alt-chip ${activeComp?.comp.id === rec.comp.id ? 'selected' : ''}`}
+                    onClick={() => onUpdateState((p) => ({ ...p, pinnedCompId: rec.comp.id }))}
+                  >
+                    {carry ? (
+                      <img
+                        src={carry.icon}
+                        alt={carry.name}
+                        width={20}
+                        height={20}
+                        style={{ borderRadius: 4, objectFit: 'cover', flex: 'none' }}
+                      />
+                    ) : (
+                      <span className={`hv-tier sm ${rec.comp.tier}`} style={{ width: 16, height: 16, fontSize: 9 }}>
+                        {rec.comp.tier}
+                      </span>
+                    )}
+                    <span>{rec.comp.name}</span>
+                    <span className="mono" style={{ color: 'var(--ok)' }}>{rec.matchScore}%</span>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Instant Slam Recommendations */}
@@ -753,18 +783,31 @@ export function LiveOverlayHud({
 
             {showChampPicker && (
               <div className="hv-quick-picker">
+                <div className="hv-icon-wrap" style={{ gap: 4 }}>
+                  {[0, 1, 2, 3, 4, 5, 7].map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      className="hv-pill"
+                      style={{ height: 22, padding: '0 7px', fontSize: 10 }}
+                      aria-pressed={pickerCost === c}
+                      onClick={() => setPickerCost(c)}
+                    >
+                      {c === 0 ? 'All' : `${c}g`}
+                    </button>
+                  ))}
+                </div>
                 <input
                   type="search"
                   className="hv-search"
                   style={{ width: '100%', paddingLeft: 10 }}
-                  placeholder="Add champion..."
+                  placeholder="Filter or tap any portrait..."
                   value={champSearch}
                   onChange={(e) => setChampSearch(e.target.value)}
-                  autoFocus
                 />
-                <div className="hv-icon-wrap" style={{ maxHeight: 110, overflowY: 'auto' }}>
+                <div className="hv-icon-wrap" style={{ maxHeight: 160, overflowY: 'auto' }}>
                   {filteredChamps.map((c) => (
-                    <ChampIcon key={c.id} champion={c} size={30} onClick={() => handleAddUnit(c.id)} />
+                    <ChampIcon key={c.id} champion={c} size={38} onClick={() => handleAddUnit(c.id)} />
                   ))}
                 </div>
               </div>

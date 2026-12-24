@@ -15,7 +15,9 @@ export interface NormalizedRect {
   h: number;
 }
 
-// Calibrated normalized coordinates for standard 16:9 TFT desktop client
+export type HudLayoutProfile = 'auto' | 'pc' | 'mobile';
+
+// Calibrated normalized coordinates for standard 16:9 PC TFT desktop client
 export const TFT_HUD_ROIS = {
   // 5 shop champion portrait slots across bottom bar
   shopSlots: [
@@ -37,6 +39,37 @@ export const TFT_HUD_ROIS = {
   stageBanner: { x: 0.435, y: 0.008, w: 0.065, h: 0.036 } as NormalizedRect,
   goldBadge: { x: 0.460, y: 0.818, w: 0.060, h: 0.036 } as NormalizedRect,
 };
+
+// Calibrated normalized coordinates for Mobile TFT (19.5:9 / 20:9 landscape iOS & Android)
+export const TFT_MOBILE_HUD_ROIS = {
+  // Mobile TFT 5-card shop drawer (top-center when opened on iOS/Android)
+  shopSlots: [
+    { x: 0.168, y: 0.048, w: 0.128, h: 0.195 },
+    { x: 0.304, y: 0.048, w: 0.128, h: 0.195 },
+    { x: 0.440, y: 0.048, w: 0.128, h: 0.195 },
+    { x: 0.576, y: 0.048, w: 0.128, h: 0.195 },
+    { x: 0.712, y: 0.048, w: 0.128, h: 0.195 },
+  ] as NormalizedRect[],
+  // Mobile TFT left collapsible item column
+  itemSlots: [
+    { x: 0.018, y: 0.215, w: 0.044, h: 0.088 },
+    { x: 0.018, y: 0.315, w: 0.044, h: 0.088 },
+    { x: 0.018, y: 0.415, w: 0.044, h: 0.088 },
+    { x: 0.018, y: 0.515, w: 0.044, h: 0.088 },
+    { x: 0.018, y: 0.615, w: 0.044, h: 0.088 },
+    { x: 0.018, y: 0.715, w: 0.044, h: 0.088 },
+  ] as NormalizedRect[],
+  stageBanner: { x: 0.415, y: 0.010, w: 0.095, h: 0.055 } as NormalizedRect,
+  goldBadge: { x: 0.875, y: 0.052, w: 0.075, h: 0.068 } as NormalizedRect,
+};
+
+export function selectHudRois(width: number, height: number, profile: HudLayoutProfile = 'auto') {
+  if (profile === 'mobile') return TFT_MOBILE_HUD_ROIS;
+  if (profile === 'pc') return TFT_HUD_ROIS;
+  const aspect = height > 0 ? width / height : 1.77;
+  // Modern phones are typically 19.5:9 to 21:9 (>= 1.92 aspect)
+  return aspect >= 1.92 ? TFT_MOBILE_HUD_ROIS : TFT_HUD_ROIS;
+}
 
 /**
  * Downsamples an RGBA pixel buffer to a compact normalized 4x4 RGB vector (48 floats).
@@ -175,11 +208,12 @@ export async function warmVisionTemplates(snapshot: SetSnapshot): Promise<number
 }
 
 /**
- * Analyzes an HTMLVideoElement or HTMLImageElement frame from live TFT capture or screenshot drop.
+ * Analyzes an HTMLVideoElement or HTMLImageElement frame from live TFT capture or PC/Mobile screenshot drop.
  */
 export async function scanGameFrame(
   source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
-  snapshot: SetSnapshot
+  snapshot: SetSnapshot,
+  profile: HudLayoutProfile = 'auto'
 ): Promise<ScanDetectionResult> {
   const t0 = performance.now();
   await warmVisionTemplates(snapshot);
@@ -209,6 +243,7 @@ export async function scanGameFrame(
     };
   }
 
+  const rois = selectHudRois(width, height, profile);
   const canvas = document.createElement('canvas');
   canvas.width = Math.min(width, 1280);
   canvas.height = Math.round((canvas.width / width) * height);
@@ -231,7 +266,7 @@ export async function scanGameFrame(
   let hits = 0;
 
   // 1. Scan 5 Shop Slots
-  for (const roi of TFT_HUD_ROIS.shopSlots) {
+  for (const roi of rois.shopSlots) {
     const rx = Math.floor(roi.x * canvas.width);
     const ry = Math.floor(roi.y * canvas.height);
     const rw = Math.max(8, Math.floor(roi.w * canvas.width));
@@ -276,7 +311,7 @@ export async function scanGameFrame(
 
   // 2. Scan Left Item Bench Slots
   const detectedComponents: string[] = [];
-  for (const roi of TFT_HUD_ROIS.itemSlots) {
+  for (const roi of rois.itemSlots) {
     const rx = Math.floor(roi.x * canvas.width);
     const ry = Math.floor(roi.y * canvas.height);
     const rw = Math.max(8, Math.floor(roi.w * canvas.width));

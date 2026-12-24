@@ -1,0 +1,23 @@
+{
+  "name": "HEXVEIL — TFT Set 19 Companion",
+  "short_name": "HEXVEIL",
+  "description": "Obsidian-amethyst Teamfight Tactics Set 19 companion & overlay for Mobile and PC.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#06050b",
+  "theme_color": "#0d0818",
+  "icons": [
+    {
+      "src": "./hexveil-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./hexveil-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

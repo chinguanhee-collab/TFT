@@ -8,3 +8,10 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>
 );
+
+// Register PWA service worker for offline Mobile TFT companion support
+if ('serviceWorker' in navigator && !window.location.search.includes('mode=overlay')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}

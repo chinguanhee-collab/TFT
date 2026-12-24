@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Monitor, Upload, X, CheckCircle2, Cpu, ShieldCheck } from 'lucide-react';
+import { Monitor, Upload, X, CheckCircle2, Cpu, ShieldCheck, Smartphone } from 'lucide-react';
 import type { ScanDetectionResult, SetSnapshot } from '../types/tft';
-import { scanGameFrame } from '../engine/visionScanner';
+import { scanGameFrame, type HudLayoutProfile } from '../engine/visionScanner';
 
 interface LiveScannerModalProps {
   open: boolean;
@@ -20,6 +20,7 @@ export function LiveScannerModal({
 }: LiveScannerModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [profile, setProfile] = useState<HudLayoutProfile>('auto');
   const [status, setStatus] = useState<string>('');
   const [scanning, setScanning] = useState(false);
   const [lastResult, setLastResult] = useState<ScanDetectionResult | null>(null);
@@ -33,7 +34,7 @@ export function LiveScannerModal({
 
   const handleCaptureWindow = async () => {
     if (!navigator.mediaDevices?.getDisplayMedia) {
-      setStatus('Screen capture unavailable in this browser — use Screenshot Scan or Electron Desktop mode.');
+      setStatus('Live window share unavailable on mobile browsers — use Screenshot Scan or tap portraits directly.');
       return;
     }
     try {
@@ -51,7 +52,7 @@ export function LiveScannerModal({
 
   const handleFile = async (file: File) => {
     setScanning(true);
-    setStatus('Matching Data Dragon icon signatures across TFT HUD regions...');
+    setStatus('Matching Data Dragon portraits & items...');
     const url = URL.createObjectURL(file);
     try {
       const img = new Image();
@@ -60,13 +61,19 @@ export function LiveScannerModal({
         img.onerror = () => reject(new Error('Image decode failed'));
         img.src = url;
       });
-      const res = await scanGameFrame(img, snapshot);
+      const res = await scanGameFrame(img, snapshot, profile);
       setLastResult(res);
       onApplyScanResult(res, 'screenshot');
+      const modeUsed =
+        profile === 'auto'
+          ? res.frameHeight > 0 && res.frameWidth / res.frameHeight >= 1.92
+            ? 'Mobile'
+            : 'PC'
+          : profile.toUpperCase();
       setStatus(
-        `Scanned ${res.frameWidth}×${res.frameHeight} in ${res.durationMs}ms · ${
+        `Scanned ${res.frameWidth}×${res.frameHeight} (${modeUsed}) in ${res.durationMs}ms · ${
           res.detectedShop.filter(Boolean).length
-        } shop slots · ${res.detectedComponents.length} items`
+        } shop · ${res.detectedComponents.length} items`
       );
     } catch {
       setStatus('Could not decode image.');
@@ -90,27 +97,31 @@ export function LiveScannerModal({
       }}
     >
       <div className="hv-dialog-head">
-        <h1 id="scanner-modal-title">Live Game Detection</h1>
+        <h1 id="scanner-modal-title">Live Detection (Mobile &amp; PC)</h1>
         <button type="button" className="hv-btn hv-btn-icon hv-btn-xs" onClick={onClose} aria-label="Close">
           <X size={14} />
         </button>
       </div>
 
       <div className="hv-dialog-body">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <button
-            type="button"
-            className="hv-dropzone"
-            onClick={handleCaptureWindow}
-            style={{ borderStyle: 'solid' }}
-          >
-            <Monitor size={24} color="var(--amethyst-400)" />
-            <strong>Attach Live TFT Window</strong>
-            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-              Streams game window behind HUD + scans ROIs
-            </span>
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+          <span className="hv-section-kicker">Screenshot Layout</span>
+          <div className="hv-filter-group" role="group" aria-label="HUD layout profile">
+            {(['auto', 'mobile', 'pc'] as HudLayoutProfile[]).map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="hv-pill"
+                aria-pressed={profile === p}
+                onClick={() => setProfile(p)}
+              >
+                {p === 'auto' ? 'Auto Detect' : p === 'mobile' ? 'Mobile TFT' : 'PC 16:9'}
+              </button>
+            ))}
+          </div>
+        </div>
 
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
           <button
             type="button"
             className="hv-dropzone"
@@ -119,7 +130,20 @@ export function LiveScannerModal({
             <Upload size={24} color="var(--amethyst-400)" />
             <strong>Scan TFT Screenshot</strong>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-              PNG / JPG 16:9 frame → Shop & Items
+              Mobile (19.5:9 / 20:9) or PC (16:9) → Shop &amp; Items
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="hv-dropzone"
+            onClick={handleCaptureWindow}
+            style={{ borderStyle: 'solid' }}
+          >
+            <Monitor size={24} color="var(--amethyst-400)" />
+            <strong>Attach Live PC Window</strong>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+              Streams PC game behind HUD + scans ROIs
             </span>
           </button>
           <input
@@ -135,16 +159,23 @@ export function LiveScannerModal({
         </div>
 
         <div className="hv-unlock-row">
+          <Smartphone size={16} color="var(--amethyst-400)" style={{ flex: 'none' }} />
+          <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+            <strong>Mobile TFT (iOS &amp; Android):</strong> Add HEXVEIL to Home Screen (PWA). Use Android Split-Screen / Pop-up View or tap character portraits directly in 1 tap.
+          </div>
+        </div>
+
+        <div className="hv-unlock-row">
           <ShieldCheck size={16} color="var(--ok)" style={{ flex: 'none' }} />
           <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-            <strong>100% Vanguard-Safe:</strong> On-device Canvas RGB template matching + Riot local LCU/Live Client check. Zero memory reading or game injection.
+            <strong>100% Vanguard-Safe:</strong> On-device portrait matching + read-only local LCU check. Zero memory reading.
           </div>
         </div>
 
         <div className="hv-unlock-row">
           <Cpu size={16} color="var(--amethyst-400)" style={{ flex: 'none' }} />
           <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-            <strong>Desktop Overlay:</strong> Run <code className="mono">npm run electron:dev</code> on Windows/macOS for native always-on-top transparent click-through HUD (<code className="mono">Ctrl+Shift+O</code> / <code className="mono">Ctrl+Shift+L</code>).
+            <strong>PC Transparent Overlay:</strong> Run <code className="mono">npm run electron:dev</code> (<code className="mono">Ctrl+Shift+O</code> / <code className="mono">Ctrl+Shift+L</code>).
           </div>
         </div>
 
