@@ -4,6 +4,7 @@ import path from 'node:path';
 
 export interface RiotLiveStatus {
   inGame: boolean;
+  isTftMatch: boolean;
   clientConnected: boolean;
   gameMode: string | null;
   gameTimeSec: number;
@@ -13,15 +14,39 @@ export interface RiotLiveStatus {
 const DEFAULT_LOCKFILE_PATHS = [
   'C:\\Riot Games\\League of Legends\\lockfile',
   'D:\\Riot Games\\League of Legends\\lockfile',
+  'E:\\Riot Games\\League of Legends\\lockfile',
+  'F:\\Riot Games\\League of Legends\\lockfile',
   '/Applications/League of Legends.app/Contents/LoL/lockfile',
 ];
+
+function discoverExtraLockfilePaths(): string[] {
+  const extra: string[] = [];
+  if (process.platform === 'win32') {
+    const programData = process.env.PROGRAMDATA || 'C:\\ProgramData';
+    const installsJson = path.join(programData, 'Riot Games', 'RiotClientInstalls.json');
+    try {
+      if (fs.existsSync(installsJson)) {
+        const parsed = JSON.parse(fs.readFileSync(installsJson, 'utf8')) as {
+          associated_client?: Record<string, string>;
+        };
+        for (const installDir of Object.keys(parsed.associated_client ?? {})) {
+          extra.push(path.join(installDir, 'lockfile'));
+        }
+      }
+    } catch {
+      // Ignore missing or unreadable RiotClientInstalls.json
+    }
+  }
+  return extra;
+}
 
 /**
  * Checks whether the Riot League/TFT client lockfile is present (read-only).
  * Never reads game memory or modifies any Riot files.
  */
 export function detectRiotLockfile(): { port: number; password: string } | null {
-  for (const candidate of DEFAULT_LOCKFILE_PATHS) {
+  const candidates = [...new Set([...DEFAULT_LOCKFILE_PATHS, ...discoverExtraLockfilePaths()])];
+  for (const candidate of candidates) {
     try {
       if (!fs.existsSync(candidate)) continue;
       const content = fs.readFileSync(candidate, 'utf8').trim();
@@ -69,7 +94,7 @@ export function pollRiotLiveClient(): Promise<{ gameMode: string; gameTime: numb
           try {
             const parsed = JSON.parse(body) as { gameMode?: string; gameTime?: number };
             resolve({
-              gameMode: parsed.gameMode ?? 'TFT',
+              gameMode: String(parsed.gameMode ?? 'TFT'),
               gameTime: Number(parsed.gameTime ?? 0),
             });
           } catch {
@@ -106,12 +131,14 @@ export async function inspectRiotSession(): Promise<RiotLiveStatus> {
   const lock = detectRiotLockfile();
   const live = await pollRiotLiveClient();
   const inGame = Boolean(live);
+  const isTftMatch = Boolean(live && /tft|turbo|doubleup/i.test(live.gameMode));
   return {
     inGame,
+    isTftMatch,
     clientConnected: Boolean(lock) || inGame,
     gameMode: live?.gameMode ?? null,
     gameTimeSec: Math.round(live?.gameTime ?? 0),
-    estimatedStage: live ? estimateStageFromSeconds(live.gameTime) : null,
+    estimatedStage: isTftMatch && live ? estimateStageFromSeconds(live.gameTime) : null,
   };
 }
 

@@ -34,10 +34,16 @@ Download the pre-built desktop overlay installer directly from **[GitHub Release
 - **Windows:** Download `HEXVEIL-1.0.0-Win-Setup.exe` (installer) or `HEXVEIL-1.0.0-Win-Portable.exe` (no install needed).
 - **macOS:** Download `HEXVEIL-1.0.0-Mac-arm64.dmg` (Apple Silicon) or `HEXVEIL-1.0.0-Mac-x64.dmg` (Intel).
 
+### How to Use Over PC TFT
+1. Set Teamfight Tactics Video Mode to **Borderless** (so transparent overlays float cleanly above the game).
+2. Open **HEXVEIL** — it launches in the Companion window first (never blocking your desktop) and automatically floats the transparent overlay when a TFT match starts, or click **Launch Overlay** (`Ctrl+Shift+O`) anytime.
+3. **Smart Hover Click-Through:** Empty transparent space passes 100% of clicks straight through to TFT; hover any HEXVEIL HUD panel to interact, or press `Ctrl+Shift+L` to hard-lock click-through during rolldowns. The bottom **Shop** bar stays collapsed by default so your PC TFT shop cards remain unobstructed.
+4. Click **Detect** (`Ctrl+Shift+S`) to pick your TFT window/monitor and start live screen scanning (local portrait matching only, 100% Vanguard-safe). Right-click the **HEXVEIL** tray icon anytime to toggle or quit cleanly.
+
 ### In-Game PC Overlay Hotkeys
 - `Ctrl + Shift + O` (`Cmd + Shift + O` on Mac) — Show / hide transparent overlay
-- `Ctrl + Shift + L` — Toggle click-through lock over borderless fullscreen TFT
-- `Ctrl + Shift + S` — Trigger live screen / screenshot board scan
+- `Ctrl + Shift + L` — Toggle click-through hard lock over borderless fullscreen TFT
+- `Ctrl + Shift + S` — Trigger live PC window / screenshot board scan
 
 ---
 

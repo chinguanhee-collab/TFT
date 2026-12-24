@@ -38,6 +38,7 @@ interface LiveOverlayHudProps {
   activeStream: MediaStream | null;
   onStopStream: () => void;
   isElectronOverlay?: boolean;
+  overlayHardLocked?: boolean;
 }
 
 const STAGES = ['2-1', '2-5', '3-1', '3-2', '3-5', '4-1', '4-2', '4-5', '5-1', '5-2', '5-5', '6-1'];
@@ -77,9 +78,11 @@ export function LiveOverlayHud({
   activeStream,
   onStopStream,
   isElectronOverlay = false,
+  overlayHardLocked = false,
 }: LiveOverlayHudProps) {
   const [compact, setCompact] = useState(false);
   const [clickLocked, setClickLocked] = useState(false);
+  const [showBottomDrawer, setShowBottomDrawer] = useState(!isElectronOverlay);
   const [hudOpacity, setHudOpacity] = useState(0.9);
   const [showChampPicker, setShowChampPicker] = useState(false);
   const [showCompPicker, setShowCompPicker] = useState(false);
@@ -88,19 +91,29 @@ export function LiveOverlayHud({
   const [activeScenarioId, setActiveScenarioId] = useState<string>(MATCH_SCENARIOS[0].id);
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  const desktopBridge = (window as any).hexveilDesktop as
+    | {
+        setHardLock?: (locked: boolean) => void;
+        hideOverlay?: () => void;
+        showAcademy?: () => void;
+      }
+    | undefined;
+
+  const effectiveClickLocked = desktopBridge ? overlayHardLocked : clickLocked;
+
+  const handleToggleLock = () => {
+    if (desktopBridge?.setHardLock) {
+      desktopBridge.setHardLock(!overlayHardLocked);
+    } else {
+      setClickLocked((v) => !v);
+    }
+  };
+
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.srcObject = activeStream;
     }
   }, [activeStream]);
-
-  // Sync click-through state to Electron preload bridge when running as desktop overlay
-  useEffect(() => {
-    const bridge = (window as any).hexveilDesktop;
-    if (bridge?.setClickThrough) {
-      bridge.setClickThrough(clickLocked);
-    }
-  }, [clickLocked]);
 
   const ownedChampionIds = useMemo(
     () => new Set(gameState.units.map((u) => u.championId)),
@@ -361,31 +374,31 @@ export function LiveOverlayHud({
 
             <button
               type="button"
-              className={`hv-btn hv-btn-xs ${clickLocked ? 'hv-btn-primary' : ''}`}
-              onClick={() => setClickLocked((v) => !v)}
-              title="Toggle Click-Through Lock (Ctrl+Shift+L)"
+              className={`hv-btn hv-btn-xs ${effectiveClickLocked ? 'hv-btn-primary' : ''}`}
+              onClick={handleToggleLock}
+              title="Toggle Click-Through Hard Lock (Ctrl+Shift+L)"
             >
-              {clickLocked ? <Lock size={12} /> : <Unlock size={12} />}
-              {clickLocked ? 'Locked' : 'Interactive'}
+              {effectiveClickLocked ? <Lock size={12} /> : <Unlock size={12} />}
+              {effectiveClickLocked ? 'Locked' : 'Interactive'}
             </button>
           </div>
         </div>
       )}
 
       {/* Floating Overlay Arena Viewport */}
-      <div className={`hv-game-canvas ${clickLocked ? 'click-locked' : ''}`}>
-        {activeStream ? (
+      <div className={`hv-game-canvas ${effectiveClickLocked ? 'click-locked' : ''}`}>
+        {!isElectronOverlay && activeStream ? (
           <video ref={videoRef} className="hv-arena-video" autoPlay muted playsInline />
-        ) : (
+        ) : !isElectronOverlay ? (
           <div className="hv-arena-backdrop" aria-hidden="true">
             <div className="hv-arena-ring">
               <span className="hv-arena-watermark">TFT GAME VIEWPORT • TRANSPARENT OVERLAY LAYER</span>
               <span className="hv-arena-watermark" style={{ opacity: 0.65 }}>
-                {clickLocked ? 'CLICK-THROUGH ACTIVE (CTRL+SHIFT+L)' : 'HOTKEYS: CTRL+SHIFT+O TOGGLE • CTRL+SHIFT+S SCAN'}
+                {effectiveClickLocked ? 'CLICK-THROUGH ACTIVE (CTRL+SHIFT+L)' : 'HOTKEYS: CTRL+SHIFT+O TOGGLE • CTRL+SHIFT+S SCAN'}
               </span>
             </div>
           </div>
-        )}
+        ) : null}
 
         {/* 1. TOP TELEMETRY & ECON CALLOUT BAR */}
         <section className="hv-hud-panel hv-hud-top" aria-label="Live game status">
@@ -500,6 +513,71 @@ export function LiveOverlayHud({
               </span>
             ))}
           </div>
+
+          {isElectronOverlay && (
+            <div className="hv-pc-overlay-controls" role="group" aria-label="PC Overlay controls">
+              {activeStream ? (
+                <button type="button" className="hv-btn hv-btn-xs hv-btn-primary" onClick={onStopStream} title="Stop live PC screen scan">
+                  <span className="hv-sync-dot" /> Live
+                </button>
+              ) : (
+                <button type="button" className="hv-btn hv-btn-xs hv-btn-primary" onClick={onOpenScanner} title="Start live PC scan (Ctrl+Shift+S)">
+                  <ScanEye size={11} /> Scan
+                </button>
+              )}
+              <button
+                type="button"
+                className={`hv-btn hv-btn-xs ${showBottomDrawer ? 'hv-btn-primary' : ''}`}
+                onClick={() => setShowBottomDrawer((v) => !v)}
+                title="Show or hide bottom Shop & Board bar (kept hidden by default so TFT shop stays clear)"
+              >
+                Shop
+              </button>
+              <button
+                type="button"
+                className="hv-btn hv-btn-xs"
+                onClick={() => setCompact((v) => !v)}
+                title="Toggle Positioning Dock"
+              >
+                {compact ? <Maximize2 size={11} /> : <Minimize2 size={11} />}
+              </button>
+              <button
+                type="button"
+                className={`hv-btn hv-btn-xs ${effectiveClickLocked ? 'hv-btn-primary' : ''}`}
+                onClick={handleToggleLock}
+                title="Hard Click-Through Lock (Ctrl+Shift+L)"
+              >
+                {effectiveClickLocked ? <Lock size={11} /> : <Unlock size={11} />}
+              </button>
+              <button
+                type="button"
+                className="hv-btn hv-btn-xs mono"
+                onClick={() =>
+                  setHudOpacity((prev) => (prev > 0.82 ? 0.74 : prev > 0.65 ? 0.58 : 0.9))
+                }
+                title="Cycle HUD opacity"
+              >
+                {Math.round(hudOpacity * 100)}%
+              </button>
+              <button
+                type="button"
+                className="hv-btn hv-btn-xs"
+                onClick={() => desktopBridge?.showAcademy?.()}
+                title="Open full HEXVEIL Companion window"
+              >
+                App
+              </button>
+              <button
+                type="button"
+                className="hv-btn hv-btn-xs"
+                onClick={() => desktopBridge?.hideOverlay?.()}
+                title="Hide overlay (reopen anytime with Ctrl+Shift+O)"
+                aria-label="Hide overlay"
+              >
+                <X size={11} />
+              </button>
+            </div>
+          )}
         </section>
 
         {/* 2. MIDDLE FLOATING DOCKS (Left: Live Comp + Slams | Right: 4x7 Hex + Traits) */}
@@ -741,7 +819,8 @@ export function LiveOverlayHud({
         </div>
 
         {/* 3. BOTTOM LIVE SHOP MARKERS + DETECTED BOARD & ITEM BENCH */}
-        <section className="hv-hud-panel hv-hud-bottom" aria-label="Live shop and detected units">
+        {showBottomDrawer && (
+          <section className="hv-hud-panel hv-hud-bottom" aria-label="Live shop and detected units">
           {/* Left: Detected Units */}
           <div className="hv-tray">
             <div className="hv-dock-head">
@@ -938,6 +1017,7 @@ export function LiveOverlayHud({
             )}
           </div>
         </section>
+        )}
       </div>
     </div>
   );

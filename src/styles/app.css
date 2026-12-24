@@ -2549,3 +2549,134 @@ dialog.hv-dialog::backdrop {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.hv-sync-dot.off {
+  background: var(--text-dim);
+  box-shadow: none;
+}
+
+/* Native PC Transparent Overlay (Electron overlayWin):
+   Empty center viewport stays 100% transparent & click-through to TFT underneath. */
+body.electron-overlay .hv-app.is-overlay {
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent !important;
+  pointer-events: none;
+}
+
+body.electron-overlay .hv-main.overlay-stage,
+body.electron-overlay .hv-app[data-design='cobalt'] .hv-main.overlay-stage {
+  padding: 8px;
+  gap: 0;
+  height: 100vh;
+  min-height: 0;
+  pointer-events: none;
+}
+
+body.electron-overlay .hv-main.overlay-stage > div {
+  height: 100%;
+  pointer-events: none;
+}
+
+body.electron-overlay .hv-game-canvas,
+body.electron-overlay .hv-app[data-design='cobalt'] .hv-game-canvas {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+body.electron-overlay .hv-hud-middle {
+  min-height: 0;
+  pointer-events: none;
+}
+
+body.electron-overlay .hv-hud-panel {
+  pointer-events: auto;
+}
+
+body.electron-overlay .hv-dock {
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+}
+
+.hv-pc-overlay-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Electron PC Capture Window / Monitor Picker inside LiveScannerModal */
+.hv-source-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hv-source-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px;
+  max-height: 144px;
+  overflow-y: auto;
+}
+
+.hv-source-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.hv-source-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.hv-source-chip.selected {
+  border-color: var(--amethyst-400);
+  background: var(--amethyst-soft);
+  color: var(--text-primary);
+}
+
+.hv-source-chip.tft .hv-source-kind {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+
+.hv-source-kind {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.hv-source-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+

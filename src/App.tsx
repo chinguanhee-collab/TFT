@@ -135,6 +135,11 @@ export default function App() {
   const [scanToast, setScanToast] = useState<string | null>(null);
   const [activeStream, setActiveStream] = useState<MediaStream | null>(null);
   const hiddenVideoRef = useRef<HTMLVideoElement | null>(null);
+  const isElectronDesktop = useMemo(() => Boolean((window as any).hexveilDesktop), []);
+  const [pcOverlayStatus, setPcOverlayStatus] = useState<{ visible: boolean; hardLocked: boolean }>({
+    visible: false,
+    hardLocked: false,
+  });
   const isAndroidOverlay = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('mode') === 'mobile-overlay' || Boolean((window as any).hexveilAndroid);
@@ -199,13 +204,60 @@ export default function App() {
     };
   }, [isElectronOverlay]);
 
-  // Wrapped state updater that continuously collects stage telemetry for the active match
+  // Smart dynamic click-through in Electron PC Overlay:
+  // Empty transparent pixels pass clicks directly to TFT; hovering any HUD panel or open modal makes it interactive.
+  useEffect(() => {
+    if (!isElectronOverlay) return;
+    const bridge = (window as any).hexveilDesktop;
+    if (!bridge?.setClickThrough) return;
+
+    const modalOpen = scannerOpen || sourcesOpen || postMatchOpen;
+    if (modalOpen) {
+      bridge.setClickThrough(false);
+      return;
+    }
+
+    let lastPassthrough: boolean | null = null;
+    const applyPassthrough = (passthrough: boolean) => {
+      if (lastPassthrough !== passthrough) {
+        lastPassthrough = passthrough;
+        bridge.setClickThrough(passthrough);
+      }
+    };
+
+    applyPassthrough(true);
+
+    const onPointerMove = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      const overInteractive = Boolean(
+        target?.closest('.hv-hud-panel, .hv-dialog, .hv-scan-toast, .hv-pc-overlay-dock')
+      );
+      applyPassthrough(!overInteractive);
+    };
+    const onWindowLeave = () => applyPassthrough(true);
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('mouseleave', onWindowLeave);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('mouseleave', onWindowLeave);
+    };
+  }, [isElectronOverlay, scannerOpen, sourcesOpen, postMatchOpen]);
+
+  // Wrapped state updater that continuously collects stage telemetry and syncs across Electron windows
   const handleUpdateGameState = useCallback(
-    (updater: (prev: LiveGameState) => LiveGameState) => {
+    (updater: (prev: LiveGameState) => LiveGameState, broadcastToDesktop = true) => {
       setGameState((prev) => {
         const next = updater(prev);
         const nextAdvice = evaluateSituation(next, snapshot);
         setRecordedRounds((prevRounds) => upsertRoundSnapshot(prevRounds, next, nextAdvice));
+        if (broadcastToDesktop) {
+          try {
+            (window as any).hexveilDesktop?.syncGameState?.(JSON.stringify(next));
+          } catch {
+            // Ignore serialization/IPC errors
+          }
+        }
         return next;
       });
     },
@@ -269,7 +321,7 @@ export default function App() {
 
     const timer = window.setInterval(async () => {
       if (video.readyState >= 2) {
-        const result = await scanGameFrame(video, snapshot);
+        const result = await scanGameFrame(video, snapshot, isElectronDesktop ? 'pc' : 'auto');
         if (result.confidence >= 80) {
           handleApplyScan(result, 'screen-vision');
         }
@@ -284,19 +336,47 @@ export default function App() {
       activeStream.getVideoTracks()[0]?.removeEventListener('ended', onEnded);
       video.srcObject = null;
     };
-  }, [activeStream, snapshot, handleApplyScan]);
+  }, [activeStream, snapshot, handleApplyScan, isElectronDesktop]);
 
-  // Listen to Electron desktop bridge events (hotkeys + LCU game state + auto match-end)
+  // Listen to Electron desktop bridge events (hotkeys + LCU game state + cross-window sync + auto match-end)
   useEffect(() => {
     const bridge = (window as any).hexveilDesktop;
     if (!bridge) return;
+
+    bridge.getOverlayStatus?.().then((status: { visible: boolean; hardLocked: boolean }) => {
+      if (status) setPcOverlayStatus(status);
+    }).catch(() => {});
+
+    const unsubOverlayStatus = bridge.onOverlayStatus?.(
+      (status: { visible: boolean; hardLocked: boolean }) => {
+        setPcOverlayStatus(status);
+      }
+    );
+    const unsubStateSync = bridge.onGameStateSynced?.((stateJson: string) => {
+      try {
+        const parsed = JSON.parse(stateJson) as LiveGameState;
+        if (parsed && Array.isArray(parsed.units) && Array.isArray(parsed.shop)) {
+          handleUpdateGameState(() => parsed, false);
+        }
+      } catch {
+        // Ignore malformed sync payloads
+      }
+    });
+    const unsubDesignSync = bridge.onDesignSynced?.((syncedDesign: string) => {
+      if (isValidDesign(syncedDesign)) {
+        setDesign(syncedDesign);
+      }
+    });
     const unsubStatus = bridge.onGameStatus?.((payload: { stage?: string; inGame?: boolean }) => {
       if (payload?.stage) {
-        handleUpdateGameState((prev) => ({
-          ...prev,
-          stage: payload.stage ?? prev.stage,
-          detectionSource: 'lcu+vision',
-        }));
+        handleUpdateGameState(
+          (prev) => ({
+            ...prev,
+            stage: payload.stage ?? prev.stage,
+            detectionSource: 'lcu+vision',
+          }),
+          false
+        );
       }
     });
     const unsubScan = bridge.onTriggerScan?.(() => {
@@ -307,6 +387,9 @@ export default function App() {
       setPostMatchOpen(true);
     });
     return () => {
+      unsubOverlayStatus?.();
+      unsubStateSync?.();
+      unsubDesignSync?.();
       unsubStatus?.();
       unsubScan?.();
       unsubMatchEnd?.();
@@ -517,6 +600,7 @@ export default function App() {
                         aria-pressed={selected}
                         onClick={() => {
                           setDesign(opt.id);
+                          (window as any).hexveilDesktop?.syncDesign?.(opt.id);
                           setThemeMenuOpen(false);
                         }}
                       >
@@ -541,6 +625,18 @@ export default function App() {
                 </div>
               )}
             </div>
+
+            {isElectronDesktop && (
+              <button
+                type="button"
+                className={`hv-btn ${pcOverlayStatus.visible ? 'hv-btn-primary' : ''}`}
+                onClick={() => (window as any).hexveilDesktop?.toggleOverlay?.()}
+                title="Show or Hide Transparent PC In-Game Overlay (Ctrl+Shift+O)"
+              >
+                <span className={`hv-sync-dot ${pcOverlayStatus.visible ? '' : 'off'}`} />
+                <span>{pcOverlayStatus.visible ? 'Overlay ON' : 'Launch Overlay'}</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -580,6 +676,7 @@ export default function App() {
             activeStream={activeStream}
             onStopStream={handleStopStream}
             isElectronOverlay={isElectronOverlay}
+            overlayHardLocked={pcOverlayStatus.hardLocked}
           />
         )}
 

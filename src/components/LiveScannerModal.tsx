@@ -11,6 +11,13 @@ interface LiveScannerModalProps {
   onApplyScanResult: (res: ScanDetectionResult, source: 'screen-vision' | 'screenshot') => void;
 }
 
+interface DesktopCaptureSource {
+  id: string;
+  name: string;
+  isTft: boolean;
+  kind: 'window' | 'screen';
+}
+
 export function LiveScannerModal({
   open,
   onClose,
@@ -24,6 +31,15 @@ export function LiveScannerModal({
   const [status, setStatus] = useState<string>('');
   const [scanning, setScanning] = useState(false);
   const [lastResult, setLastResult] = useState<ScanDetectionResult | null>(null);
+  const [desktopSources, setDesktopSources] = useState<DesktopCaptureSource[]>([]);
+  const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
+
+  const desktopBridge = (window as any).hexveilDesktop as
+    | {
+        listCaptureSources?: () => Promise<DesktopCaptureSource[]>;
+        selectCaptureSource?: (id: string | null) => Promise<void>;
+      }
+    | undefined;
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -31,6 +47,31 @@ export function LiveScannerModal({
     if (open && !el.open) el.showModal();
     else if (!open && el.open) el.close();
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !desktopBridge?.listCaptureSources) return;
+    let cancelled = false;
+    desktopBridge
+      .listCaptureSources()
+      .then((sources) => {
+        if (cancelled) return;
+        setDesktopSources(sources);
+        const preferred =
+          sources.find((s) => s.isTft) ??
+          sources.find((s) => s.kind === 'screen') ??
+          sources[0] ??
+          null;
+        setSelectedSourceId((prev) =>
+          prev && sources.some((s) => s.id === prev) ? prev : preferred?.id ?? null
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setDesktopSources([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, desktopBridge]);
 
   const androidBridge = (window as any).hexveilAndroid as
     | {
@@ -58,7 +99,10 @@ export function LiveScannerModal({
       return;
     }
     try {
-      setStatus('Select your TFT game window...');
+      if (desktopBridge?.selectCaptureSource) {
+        await desktopBridge.selectCaptureSource(selectedSourceId);
+      }
+      setStatus(desktopBridge ? 'Attaching live PC game capture...' : 'Select your TFT game window...');
       const stream = await navigator.mediaDevices.getDisplayMedia({
         video: { frameRate: 5 },
         audio: false,
@@ -66,7 +110,7 @@ export function LiveScannerModal({
       onStartLiveStream(stream);
       onClose();
     } catch {
-      setStatus('Capture cancelled.');
+      setStatus('Capture cancelled or permission denied (on macOS, allow Screen Recording in System Settings).');
     }
   };
 
@@ -124,6 +168,34 @@ export function LiveScannerModal({
       </div>
 
       <div className="hv-dialog-body">
+        {desktopBridge && desktopSources.length > 0 && (
+          <div className="hv-source-picker">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <span className="hv-section-kicker">PC Capture Target</span>
+              <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+                Auto-selects TFT window when open
+              </span>
+            </div>
+            <div className="hv-source-list" role="radiogroup" aria-label="PC capture target">
+              {desktopSources.slice(0, 8).map((src) => {
+                const selected = selectedSourceId === src.id;
+                return (
+                  <button
+                    key={src.id}
+                    type="button"
+                    className={`hv-source-chip ${selected ? 'selected' : ''} ${src.isTft ? 'tft' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => setSelectedSourceId(src.id)}
+                  >
+                    <span className="hv-source-kind">{src.isTft ? 'TFT' : src.kind === 'screen' ? 'SCR' : 'WIN'}</span>
+                    <span className="hv-source-name">{src.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <span className="hv-section-kicker">Screenshot Layout</span>
           <div className="hv-filter-group" role="group" aria-label="HUD layout profile">
@@ -159,9 +231,11 @@ export function LiveScannerModal({
             ) : (
               <>
                 <Monitor size={24} color="var(--amethyst-400)" />
-                <strong>Attach Live PC Window</strong>
+                <strong>{desktopBridge ? 'Start Live PC Scan' : 'Attach Live PC Window'}</strong>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                  Streams PC game behind HUD + scans ROIs
+                  {desktopBridge
+                    ? 'Captures selected TFT window/screen automatically'
+                    : 'Streams PC game behind HUD + scans ROIs'}
                 </span>
               </>
             )}

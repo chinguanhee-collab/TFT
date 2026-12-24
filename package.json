@@ -52,6 +52,9 @@
     "mac": {
       "icon": "build/icon.png",
       "category": "public.app-category.games",
+      "extendInfo": {
+        "NSScreenCaptureUsageDescription": "HEXVEIL scans your Teamfight Tactics window locally for champion portraits and items to give live comp, slam, and positioning advice."
+      },
       "target": [
         { "target": "dmg", "arch": ["arm64", "x64"] }
       ],
