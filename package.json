@@ -2,7 +2,8 @@
   "name": "hexveil",
   "private": true,
   "version": "1.0.0",
-  "description": "HEXVEIL — Obsidian-amethyst TFT Set 19 in-game overlay & situational meta companion",
+  "description": "HEXVEIL — Cobalt Bento TFT Set 19 in-game overlay & mobile companion",
+  "author": "HEXVEIL",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -14,7 +15,47 @@
     "sync:data": "tsx scripts/sync-tft-data.mjs",
     "electron:compile": "tsc -p tsconfig.electron.json && node -e \"import('node:fs').then(fs=>fs.writeFileSync('dist-electron/package.json','{\\\"type\\\":\\\"commonjs\\\"}'))\"",
     "electron:build": "npm run build && npm run electron:compile",
-    "electron:dev": "npm run electron:compile && concurrently -k \"vite\" \"wait-on http://localhost:5173 && HEXVEIL_DEV_URL=http://localhost:5173 electron .\""
+    "electron:dev": "npm run electron:compile && concurrently -k \"vite\" \"wait-on http://localhost:5173 && HEXVEIL_DEV_URL=http://localhost:5173 electron .\"",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:mac": "electron-builder --mac --arm64 --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.hexveil.tft",
+    "productName": "HEXVEIL",
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "HEXVEIL-${version}-Win-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "HEXVEIL-${version}-Win-Portable.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.games",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] }
+      ],
+      "artifactName": "HEXVEIL-${version}-Mac-${arch}.${ext}"
+    }
   },
   "dependencies": {
     "lucide-react": "^1.96.0",
@@ -30,6 +71,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",
     "tsx": "^4.23.16",
