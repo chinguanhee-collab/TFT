@@ -132,8 +132,13 @@ export default function App() {
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [postMatchOpen, setPostMatchOpen] = useState(false);
   const [postMatchAuto, setPostMatchAuto] = useState(false);
+  const [scanToast, setScanToast] = useState<string | null>(null);
   const [activeStream, setActiveStream] = useState<MediaStream | null>(null);
   const hiddenVideoRef = useRef<HTMLVideoElement | null>(null);
+  const isAndroidOverlay = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('mode') === 'mobile-overlay' || Boolean((window as any).hexveilAndroid);
+  }, []);
 
   const activeDesign = useMemo(
     () => DESIGN_OPTIONS.find((opt) => opt.id === design) ?? DESIGN_OPTIONS[0],
@@ -308,6 +313,64 @@ export default function App() {
     };
   }, [handleUpdateGameState]);
 
+  // Listen for native Android floating overlay live screen captures (MediaProjection JPEG data URL)
+  useEffect(() => {
+    let toastTimer: number | null = null;
+    const showToast = (msg: string) => {
+      setScanToast(msg);
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => setScanToast(null), 3200);
+    };
+
+    const win = window as unknown as {
+      hexveilMobileReceiveFrame?: (dataUrl: string) => Promise<void>;
+      hexveilMobileStatus?: (msg: string) => void;
+    };
+
+    win.hexveilMobileStatus = (msg: string) => {
+      showToast(msg);
+    };
+
+    win.hexveilMobileReceiveFrame = async (dataUrl: string) => {
+      try {
+        const img = new Image();
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error('Frame decode failed'));
+          img.src = dataUrl;
+        });
+        const res = await scanGameFrame(img, snapshot, 'mobile');
+        handleApplyScan(res, 'screen-vision');
+        const shopHits = res.detectedShop.filter(Boolean).length;
+        showToast(
+          `Scanned Mobile TFT (${res.durationMs}ms) · ${shopHits} shop · ${res.detectedComponents.length} items`
+        );
+      } catch {
+        showToast('Mobile scan could not decode screen frame.');
+      }
+    };
+
+    return () => {
+      if (toastTimer) window.clearTimeout(toastTimer);
+      delete win.hexveilMobileReceiveFrame;
+      delete win.hexveilMobileStatus;
+    };
+  }, [snapshot, handleApplyScan]);
+
+  const handleOpenScanner = useCallback(() => {
+    const bridge = (window as any).hexveilAndroid as
+      | {
+          requestScreenScan?: () => void;
+          hasScreenCapturePermission?: () => boolean;
+        }
+      | undefined;
+    if (bridge?.hasScreenCapturePermission?.()) {
+      bridge.requestScreenScan?.();
+      return;
+    }
+    setScannerOpen(true);
+  }, []);
+
   const handleStopStream = useCallback(() => {
     activeStream?.getTracks().forEach((t) => t.stop());
     setActiveStream(null);
@@ -374,7 +437,7 @@ export default function App() {
 
   return (
     <div
-      className={`hv-app ${isElectronOverlay ? 'is-overlay' : ''}`}
+      className={`hv-app ${isElectronOverlay ? 'is-overlay' : ''} ${isAndroidOverlay ? 'is-mobile-overlay' : ''}`}
       data-design={design}
     >
       {!isElectronOverlay && (
@@ -482,11 +545,11 @@ export default function App() {
             <button
               type="button"
               className="hv-btn hv-btn-primary"
-              onClick={() => setScannerOpen(true)}
-              title="Attach TFT Game Window or Scan Screenshot"
+              onClick={handleOpenScanner}
+              title={isAndroidOverlay ? 'Scan Mobile TFT Screen' : 'Attach TFT Game Window or Scan Screenshot'}
             >
               <ScanEye size={14} />
-              <span>Detect</span>
+              <span>{isAndroidOverlay ? 'Scan' : 'Detect'}</span>
             </button>
 
             <button
@@ -508,7 +571,7 @@ export default function App() {
             gameState={gameState}
             advice={advice}
             onUpdateState={handleUpdateGameState}
-            onOpenScanner={() => setScannerOpen(true)}
+            onOpenScanner={handleOpenScanner}
             onFinishMatch={() => {
               setPostMatchAuto(false);
               setPostMatchOpen(true);
@@ -612,6 +675,12 @@ export default function App() {
         autoTriggered={postMatchAuto}
         onSaveMatch={handleSaveMatch}
       />
+
+      {scanToast && (
+        <div className="hv-scan-toast mono" role="status" aria-live="polite">
+          {scanToast}
+        </div>
+      )}
     </div>
   );
 }

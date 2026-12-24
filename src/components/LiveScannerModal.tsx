@@ -32,9 +32,29 @@ export function LiveScannerModal({
     else if (!open && el.open) el.close();
   }, [open]);
 
+  const androidBridge = (window as any).hexveilAndroid as
+    | {
+        requestScreenScan?: () => void;
+        hasScreenCapturePermission?: () => boolean;
+        openScreenCaptureSetup?: () => void;
+      }
+    | undefined;
+
   const handleCaptureWindow = async () => {
+    if (androidBridge) {
+      if (androidBridge.hasScreenCapturePermission?.()) {
+        setStatus('Capturing Mobile TFT screen...');
+        onClose();
+        androidBridge.requestScreenScan?.();
+      } else {
+        setStatus('Grant screen capture permission to enable 1-tap Mobile TFT scanning...');
+        androidBridge.openScreenCaptureSetup?.();
+        onClose();
+      }
+      return;
+    }
     if (!navigator.mediaDevices?.getDisplayMedia) {
-      setStatus('Live window share unavailable on mobile browsers — use Screenshot Scan or tap portraits directly.');
+      setStatus('Live window share unavailable on mobile browsers — install the HEXVEIL Android Overlay APK or use Screenshot Scan.');
       return;
     }
     try {
@@ -125,6 +145,31 @@ export function LiveScannerModal({
           <button
             type="button"
             className="hv-dropzone"
+            onClick={handleCaptureWindow}
+            style={{ borderStyle: 'solid' }}
+          >
+            {androidBridge ? (
+              <>
+                <Smartphone size={24} color="var(--amethyst-400)" />
+                <strong>1-Tap Live Mobile TFT Scan</strong>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                  Captures Mobile TFT underneath overlay → updates Shop &amp; Items
+                </span>
+              </>
+            ) : (
+              <>
+                <Monitor size={24} color="var(--amethyst-400)" />
+                <strong>Attach Live PC Window</strong>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                  Streams PC game behind HUD + scans ROIs
+                </span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="hv-dropzone"
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload size={24} color="var(--amethyst-400)" />
@@ -134,18 +179,6 @@ export function LiveScannerModal({
             </span>
           </button>
 
-          <button
-            type="button"
-            className="hv-dropzone"
-            onClick={handleCaptureWindow}
-            style={{ borderStyle: 'solid' }}
-          >
-            <Monitor size={24} color="var(--amethyst-400)" />
-            <strong>Attach Live PC Window</strong>
-            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-              Streams PC game behind HUD + scans ROIs
-            </span>
-          </button>
           <input
             ref={fileInputRef}
             type="file"
@@ -161,7 +194,7 @@ export function LiveScannerModal({
         <div className="hv-unlock-row">
           <Smartphone size={16} color="var(--amethyst-400)" style={{ flex: 'none' }} />
           <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-            <strong>Mobile TFT (iOS &amp; Android):</strong> Add HEXVEIL to Home Screen (PWA). Use Android Split-Screen / Pop-up View or tap character portraits directly in 1 tap.
+            <strong>Android Floating Overlay:</strong> Use the HEXVEIL Android APK floating bubble over fullscreen Mobile TFT with 1-tap live screen scanning.
           </div>
         </div>
 
@@ -175,7 +208,7 @@ export function LiveScannerModal({
         <div className="hv-unlock-row">
           <Cpu size={16} color="var(--amethyst-400)" style={{ flex: 'none' }} />
           <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-            <strong>PC Transparent Overlay:</strong> Run <code className="mono">npm run electron:dev</code> (<code className="mono">Ctrl+Shift+O</code> / <code className="mono">Ctrl+Shift+L</code>).
+            <strong>PC Transparent Overlay:</strong> Download <code className="mono">HEXVEIL-Win-Setup.exe</code> / <code className="mono">.dmg</code> (<code className="mono">Ctrl+Shift+O</code> / <code className="mono">Ctrl+Shift+L</code>).
           </div>
         </div>
 

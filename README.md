@@ -8,12 +8,22 @@
 
 ---
 
-## Install on Your Phone (iOS & Android)
+## Install on Android (Floating Overlay + 1-Tap Live Scan)
+
+Download **`HEXVEIL-1.0.0-Android-Overlay.apk`** from **[GitHub Releases](https://github.com/chinguanhee-collab/TFT/releases)** and open it on your Android phone (Android 8–15).
+
+1. Tap **▶ Launch Overlay** and allow **Display over other apps** so HEXVEIL floats over fullscreen Mobile TFT.
+2. Tap **◎ Arm Live Scan** once to allow Android screen capture (`MediaProjection` — local pixel matching only, zero memory reading).
+3. Tap **Open Mobile TFT** — drag the floating **HEXVEIL** bubble anywhere, tap to expand the Cobalt Bento HUD beside your board, and tap **Scan** anytime to auto-read your Mobile TFT shop & items.
+
+---
+
+## Install on iPhone / iPad or Mobile Browser (PWA)
 
 Open the live hosted app: **https://chinguanhee-collab.github.io/TFT/**
 
-- **iPhone / iPad (Safari):** Open the link → tap the **Share** button → **Add to Home Screen** → **Add**.
-- **Android (Chrome):** Open the link → tap **Install App** (or menu `⋮` → **Add to Home Screen**). Float HEXVEIL over Mobile TFT using Android Pop-up View or Split-Screen.
+- **iPhone / iPad (Safari):** Open the link → tap **Share** → **Add to Home Screen** → **Add**. (iOS restricts third-party apps from drawing over fullscreen games, so use Screenshot Scan or quick app-switch.)
+- **Android (Chrome, no APK):** Open the link → tap **Install App** (or menu `⋮` → **Add to Home Screen**).
 
 ---
 
@@ -37,9 +47,19 @@ Download the pre-built desktop overlay installer directly from **[GitHub Release
 npm install
 npm run dev            # Web & Mobile preview
 npm run electron:dev   # Desktop transparent overlay
+npm run android:sync   # Build web bundle into android/app/src/main/assets/web
 npm run sync:data      # Refresh Set 19 data from MetaTFT & Riot Data Dragon
 npm test               # Run Vitest suite
 ```
+
+To build the Android Overlay APK locally (requires JDK 21 + Android SDK 35):
+
+```bash
+npm run android:sync
+cd android && ./gradlew assembleRelease
+# Output: android/app/build/outputs/apk/release/app-release.apk
+```
+
 
 ---
 

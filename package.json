@@ -17,7 +17,8 @@
     "electron:build": "npm run build && npm run electron:compile",
     "electron:dev": "npm run electron:compile && concurrently -k \"vite\" \"wait-on http://localhost:5173 && HEXVEIL_DEV_URL=http://localhost:5173 electron .\"",
     "dist:win": "electron-builder --win --x64 --publish never",
-    "dist:mac": "electron-builder --mac --arm64 --x64 --publish never"
+    "dist:mac": "electron-builder --mac --arm64 --x64 --publish never",
+    "android:sync": "npm run build && node -e \"import('node:fs').then(fs=>{fs.rmSync('android/app/src/main/assets/web',{recursive:true,force:true});fs.cpSync('dist','android/app/src/main/assets/web',{recursive:true});})\""
   },
   "build": {
     "appId": "com.hexveil.tft",

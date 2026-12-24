@@ -24,3 +24,12 @@ release
 *.njsproj
 *.sln
 *.sw?
+
+# Android build artifacts & synced web bundle
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/web/
+
