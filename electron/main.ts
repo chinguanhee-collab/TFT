@@ -35,7 +35,7 @@ function createAcademyWindow() {
     minWidth: 1024,
     minHeight: 680,
     title: 'HEXVEIL — TFT Set 19 Companion',
-    backgroundColor: '#07060c',
+    backgroundColor: '#060a12',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

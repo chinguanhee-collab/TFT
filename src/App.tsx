@@ -50,6 +50,14 @@ interface DesignOption {
 
 const DESIGN_OPTIONS: DesignOption[] = [
   {
+    id: 'cobalt',
+    label: 'Cobalt Bento',
+    layoutHint: 'Navy · Bento',
+    swatchBg: '#060a12',
+    swatchAccent: '#38bdf8',
+    themeColor: '#060a12',
+  },
+  {
     id: 'obsidian',
     label: 'Obsidian',
     layoutHint: 'Glass · Top Nav',
@@ -73,14 +81,6 @@ const DESIGN_OPTIONS: DesignOption[] = [
     swatchAccent: '#6d28d9',
     themeColor: '#f6f3ee',
   },
-  {
-    id: 'cobalt',
-    label: 'Cobalt Bento',
-    layoutHint: 'Navy · Bento',
-    swatchBg: '#060a12',
-    swatchAccent: '#38bdf8',
-    themeColor: '#060a12',
-  },
 ];
 
 function isValidDesign(val: string | null): val is DesignPreset {
@@ -94,7 +94,7 @@ function loadSavedDesign(): DesignPreset {
   } catch {
     // Ignore storage access errors in restricted privacy contexts
   }
-  return 'obsidian';
+  return 'cobalt';
 }
 
 export default function App() {
@@ -380,7 +380,7 @@ export default function App() {
       {!isElectronOverlay && (
         <header className="hv-topbar">
           <div className="hv-brand">
-            <img className="hv-brand-logo" src="/hexveil-logo.jpg" alt="HEXVEIL emblem" />
+            <img className="hv-brand-logo" src="./hexveil-logo.jpg" alt="HEXVEIL emblem" />
             <span className="hv-brand-wordmark">HEXVEIL</span>
             <span className="hv-patch-chip">
               Set {snapshot.setNumber} · {snapshot.patch}
