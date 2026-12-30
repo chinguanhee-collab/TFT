@@ -1,12 +1,12 @@
 {
   "name": "HEXVEIL — TFT Set 19 Companion",
   "short_name": "HEXVEIL",
-  "description": "Cobalt Bento Teamfight Tactics Set 19 companion & overlay for Mobile and PC.",
+  "description": "Competitive Teamfight Tactics Set 19 Meta Tier List, All-Item & Augment Tier Lists, Live Overlay & Coach for PC, Phone, and Tablet.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#060a12",
-  "theme_color": "#060a12",
+  "background_color": "#07060d",
+  "theme_color": "#07060d",
   "icons": [
     {
       "src": "./icon-192.png",

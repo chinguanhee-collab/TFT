@@ -829,17 +829,17 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
       {/* Floating Click-to-Inspect Item Drawer (Visible even when scrolled down!) */}
       {inspectorOpen && selectedItem && selectedCoaching && (
         <aside className="v6-inspector" role="dialog" aria-label={`${selectedItem.name} item guide`}>
-          <div className="v6-between">
-            <div className="v6-row" style={{ gap: 12 }}>
+          <div className="v6-inspector-head">
+            <div className="v6-row" style={{ gap: 10, minWidth: 0, flex: 1, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
               <img
                 src={selectedItem.icon}
                 alt={selectedItem.name}
-                style={{ width: 42, height: 42, borderRadius: 8, border: '1.5px solid var(--v6-accent)' }}
+                style={{ width: 42, height: 42, borderRadius: 8, border: '1.5px solid var(--v6-accent)', flexShrink: 0 }}
               />
-              <div>
+              <div style={{ minWidth: 0, flex: 1 }}>
                 <div className="v6-row" style={{ gap: 8 }}>
                   <span className={`v6-tier sm ${selectedTier}`}>{selectedTier}</span>
-                  <strong className="v6-disp" style={{ fontSize: 18, color: '#fff' }}>
+                  <strong className="v6-disp" style={{ fontSize: 17, color: '#fff' }}>
                     {selectedItem.name}
                   </strong>
                   {typeof selectedItem.avgPlace === 'number' && (
@@ -863,6 +863,7 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
             <button
               type="button"
               className="v6-icon-btn"
+              style={{ flexShrink: 0 }}
               onClick={() => setInspectorOpen(false)}
               aria-label="Close item inspector"
             >

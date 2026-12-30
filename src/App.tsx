@@ -607,7 +607,7 @@ export default function App() {
 
         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
           <header className="v6-topbar">
-            <div className="v6-row" style={{ gap: 18, flexWrap: 'nowrap' }}>
+            <div className="v6-row" style={{ gap: 14, flexWrap: 'nowrap', minWidth: 0 }}>
               <div className="v6-brand">
                 <img src="./hexveil-logo.jpg" alt="HEXVEIL emblem" />
                 <span>HEXVEIL</span>

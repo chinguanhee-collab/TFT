@@ -361,8 +361,8 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
       {/* Floating Click-to-Inspect Augment Decision Drawer */}
       {inspectorOpen && selectedEntry && selectedCoaching && (
         <aside className="v6-inspector" role="dialog" aria-label={`${selectedEntry.aug.name} pick guide`}>
-          <div className="v6-between">
-            <div className="v6-row" style={{ gap: 12 }}>
+          <div className="v6-inspector-head">
+            <div className="v6-row" style={{ gap: 10, minWidth: 0, flex: 1, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
               <img
                 src={selectedEntry.aug.icon}
                 alt={selectedEntry.aug.name}
@@ -370,12 +370,12 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = AUGMENT_FALLBACK_ICON;
                 }}
-                style={{ width: 42, height: 42, borderRadius: 8, border: '1.5px solid var(--v6-accent)', background: '#090b12' }}
+                style={{ width: 42, height: 42, borderRadius: 8, border: '1.5px solid var(--v6-accent)', background: '#090b12', flexShrink: 0 }}
               />
-              <div>
+              <div style={{ minWidth: 0, flex: 1 }}>
                 <div className="v6-row" style={{ gap: 8 }}>
                   <span className={`v6-tier sm ${selectedEntry.aug.tier}`}>{selectedEntry.aug.tier}</span>
-                  <strong className="v6-disp" style={{ fontSize: 18, color: '#fff' }}>
+                  <strong className="v6-disp" style={{ fontSize: 17, color: '#fff' }}>
                     {selectedEntry.aug.name}
                   </strong>
                   <span className="v6-row" style={{ gap: 5 }}>
@@ -401,6 +401,7 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
             <button
               type="button"
               className="v6-icon-btn"
+              style={{ flexShrink: 0 }}
               onClick={() => setInspectorOpen(false)}
               aria-label="Close augment inspector"
             >

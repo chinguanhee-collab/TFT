@@ -626,15 +626,23 @@ class OverlayService : Service() {
         screenH: Int
     ) {
         val isLandscape = screenW > screenH
+        val shortestDp = min(screenW, screenH) / resources.displayMetrics.density
+        val isTablet = shortestDp >= 600f
         if (isLandscape) {
-            val targetW = if (isWideMode) (screenW * 0.54f).roundToInt() else (screenW * 0.42f).roundToInt()
-            val targetH = if (isWideMode) (screenH * 0.92f).roundToInt() else (screenH * 0.86f).roundToInt()
-            params.width = targetW.coerceIn(dp(300), screenW - dp(16))
+            val fracW = if (isTablet) (if (isWideMode) 0.48f else 0.36f) else (if (isWideMode) 0.54f else 0.42f)
+            val fracH = if (isWideMode) 0.92f else 0.86f
+            val maxW = if (isTablet) (if (isWideMode) dp(680) else dp(520)) else (screenW - dp(16))
+            val targetW = (screenW * fracW).roundToInt()
+            val targetH = (screenH * fracH).roundToInt()
+            params.width = targetW.coerceIn(dp(300), min(maxW, screenW - dp(16)))
             params.height = targetH.coerceIn(dp(260), screenH - dp(12))
         } else {
-            val targetW = if (isWideMode) (screenW * 0.95f).roundToInt() else (screenW * 0.88f).roundToInt()
-            val targetH = if (isWideMode) (screenH * 0.74f).roundToInt() else (screenH * 0.56f).roundToInt()
-            params.width = targetW.coerceIn(dp(280), screenW - dp(12))
+            val fracW = if (isTablet) (if (isWideMode) 0.78f else 0.62f) else (if (isWideMode) 0.95f else 0.88f)
+            val fracH = if (isWideMode) 0.76f else 0.58f
+            val maxW = if (isTablet) (if (isWideMode) dp(640) else dp(480)) else (screenW - dp(12))
+            val targetW = (screenW * fracW).roundToInt()
+            val targetH = (screenH * fracH).roundToInt()
+            params.width = targetW.coerceIn(dp(280), min(maxW, screenW - dp(12)))
             params.height = targetH.coerceIn(dp(320), screenH - dp(24))
         }
     }

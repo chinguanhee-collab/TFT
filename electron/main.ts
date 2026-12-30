@@ -131,11 +131,11 @@ function createAcademyWindow() {
   academyWin = new BrowserWindow({
     width: 1340,
     height: 860,
-    minWidth: 960,
-    minHeight: 640,
+    minWidth: 800,
+    minHeight: 620,
     title: 'HEXVEIL — TFT Set 19 Companion',
     icon: getAppIcon(),
-    backgroundColor: '#060a12',
+    backgroundColor: '#07060d',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

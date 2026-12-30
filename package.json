@@ -1,8 +1,8 @@
 {
   "name": "hexveil",
   "private": true,
-  "version": "1.0.0",
-  "description": "HEXVEIL — Cobalt Bento TFT Set 19 in-game overlay & mobile companion",
+  "version": "2.0.0",
+  "description": "HEXVEIL — Competitive TFT Set 19 Tier Lists, In-Game Overlay & PC/Phone/Tablet Companion",
   "author": "HEXVEIL",
   "type": "module",
   "main": "dist-electron/main.js",
