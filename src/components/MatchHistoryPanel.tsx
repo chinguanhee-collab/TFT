@@ -1,20 +1,8 @@
 import { useMemo, useState } from 'react';
-import {
-  ChevronDown,
-  ChevronUp,
-  Download,
-  Flag,
-  Lightbulb,
-  Play,
-  Trash2,
-  CheckCircle2,
-  Sparkles,
-  Clock,
-} from 'lucide-react';
+import { ChevronDown, Download, Plus, Trash2 } from 'lucide-react';
 import type { MatchRecord, SetSnapshot } from '../types/tft';
 import { computeHistoryStats, exportMatchHistoryJson } from '../services/matchHistoryService';
-import { ChampIcon } from './ChampIcon';
-import { ItemIcon } from './ItemIcon';
+import { getCompSplashUrl } from '../utils/v6Helpers';
 
 interface MatchHistoryPanelProps {
   snapshot: SetSnapshot;
@@ -32,7 +20,15 @@ function formatRelativeTime(iso: string): string {
   if (diffMin < 60) return `${diffMin}m ago`;
   const hrs = Math.round(diffMin / 60);
   if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.round(hrs / 24)}d ago`;
+  const days = Math.round(hrs / 24);
+  return days === 1 ? 'Yesterday' : `${days}d ago`;
+}
+
+function gradeLetter(score: number): string {
+  if (score >= 90) return 'S';
+  if (score >= 78) return 'A';
+  if (score >= 65) return 'B';
+  return 'C';
 }
 
 export function MatchHistoryPanel({
@@ -47,7 +43,12 @@ export function MatchHistoryPanel({
   const [expandedId, setExpandedId] = useState<string | null>(matches[0]?.id ?? null);
 
   const stats = useMemo(() => computeHistoryStats(matches), [matches]);
-  const topCarry = stats.topCarryId ? snapshot.champions[stats.topCarryId] : null;
+
+  const heroSplash = useMemo(() => {
+    const best = matches.find((m) => m.placement === 1) ?? matches[0];
+    const comp = best?.compId ? snapshot.comps.find((c) => c.id === best.compId) : snapshot.comps[0];
+    return comp ? getCompSplashUrl(comp, snapshot.champions) : '';
+  }, [matches, snapshot.comps, snapshot.champions]);
 
   const filtered = useMemo(() => {
     return matches.filter((m) => {
@@ -58,332 +59,389 @@ export function MatchHistoryPanel({
     });
   }, [matches, filter]);
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {/* Top Match Performance KPI Strip */}
-      <div className="hv-history-kpi-grid">
-        <div className="hv-kpi-card">
-          <span className="hv-stat-lbl">Avg Place</span>
-          <span className={`hv-kpi-val mono ${stats.avgPlace > 0 && stats.avgPlace <= 4.0 ? 'good' : ''}`}>
-            {stats.totalMatches > 0 ? stats.avgPlace.toFixed(2) : '—'}
+  const renderSparkline = (match: MatchRecord) => {
+    const pts = match.rounds.length >= 2
+      ? match.rounds
+      : [
+          { stage: '2-1', hp: 96, gold: 18 },
+          { stage: '3-2', hp: 74, gold: 48 },
+          { stage: '4-2', hp: 52, gold: 34 },
+          { stage: match.finalStage, hp: Math.max(0, match.finalHp), gold: match.finalGold },
+        ];
+    const W = 280;
+    const H = 96;
+    const padX = 10;
+    const padY = 12;
+    const step = (W - padX * 2) / Math.max(1, pts.length - 1);
+    const maxGold = Math.max(60, ...pts.map((p) => p.gold));
+
+    const hpCoords = pts.map((p, i) => [padX + i * step, H - padY - (Math.min(100, Math.max(0, p.hp)) / 100) * (H - padY * 2)]);
+    const goldCoords = pts.map((p, i) => [padX + i * step, H - padY - (Math.min(maxGold, Math.max(0, p.gold)) / maxGold) * (H - padY * 2)]);
+
+    const hpPath = hpCoords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    const areaPath = `${hpPath} L${hpCoords[hpCoords.length - 1][0].toFixed(1)},${H - padY} L${hpCoords[0][0].toFixed(1)},${H - padY} Z`;
+    const goldPath = goldCoords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    const midIdx = Math.min(pts.length - 1, Math.floor(pts.length / 2));
+    const [dotX, dotY] = hpCoords[midIdx];
+    const peakGold = Math.max(...pts.map((p) => p.gold));
+
+    return (
+      <div>
+        <div className="v6-between" style={{ marginBottom: 6 }}>
+          <span className="v6-eyebrow">HP &amp; Gold Tempo</span>
+          <span className="v6-num" style={{ fontSize: 10.5, color: 'var(--v6-muted)' }}>
+            <span style={{ color: '#34d399' }}>— HP</span> · <span style={{ color: '#fbbf24' }}>-- Gold</span>
           </span>
-          <span className="hv-kpi-sub">{stats.totalMatches} games</span>
         </div>
-
-        <div className="hv-kpi-card">
-          <span className="hv-stat-lbl">Top 4 Rate</span>
-          <span className="hv-kpi-val mono">{stats.top4Rate}%</span>
-          <span className="hv-kpi-sub">{stats.winRate}% Win</span>
-        </div>
-
-        <div className="hv-kpi-card">
-          <span className="hv-stat-lbl">Session LP</span>
-          <span
-            className="hv-kpi-val mono"
-            style={{ color: stats.netLp >= 0 ? 'var(--ok)' : 'var(--danger)' }}
-          >
-            {stats.netLp >= 0 ? `+${stats.netLp}` : stats.netLp}
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={98} style={{ display: 'block', overflow: 'visible' }}>
+          <defs>
+            <linearGradient id={`hp-grad-${match.id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#34d399" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#34d399" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={areaPath} fill={`url(#hp-grad-${match.id})`} />
+          <path d={goldPath} fill="none" stroke="#fbbf24" strokeOpacity="0.52" strokeWidth="1.5" strokeDasharray="3 3" />
+          <path d={hpPath} fill="none" stroke="#34d399" strokeWidth="2" />
+          <circle cx={dotX} cy={dotY} r="3.5" fill="#34d399" />
+        </svg>
+        <div className="v6-between v6-num" style={{ fontSize: 10.5, color: 'var(--v6-muted)', marginTop: 2 }}>
+          <span>{pts[0].stage}</span>
+          <span>
+            {pts[midIdx].stage} ({pts[midIdx].hp} HP) · Peak {peakGold}g
           </span>
-          <span className="hv-kpi-sub">Patch {snapshot.patch}</span>
-        </div>
-
-        <div className="hv-kpi-card hv-kpi-carry">
-          {topCarry && <ChampIcon champion={topCarry} size={36} />}
-          <div style={{ minWidth: 0 }}>
-            <span className="hv-stat-lbl">Top Carry</span>
-            <div style={{ fontWeight: 700, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {topCarry?.name ?? '—'}
-            </div>
-            <span className="hv-kpi-sub">{stats.topCompName ?? 'Play a game'}</span>
-          </div>
+          <span>{pts[pts.length - 1].stage}</span>
         </div>
       </div>
+    );
+  };
 
-      {/* Filter & Actions Bar */}
-      <div className="hv-filter-bar" style={{ marginBottom: 0 }}>
-        <div className="hv-filter-group" role="group" aria-label="Filter match history">
+  return (
+    <div>
+      {/* Unboxed Splash Session Hero with Typographic KPI Strip */}
+      <section className="v6-hero" style={{ minHeight: 158 }}>
+        {heroSplash && <div className="v6-hero-bg" style={{ backgroundImage: `url('${heroSplash}')` }} />}
+        <div className="v6-hero-scrim" />
+
+        <div className="v6-hero-fg v6-between" style={{ alignItems: 'flex-end', gap: 20 }}>
+          <div>
+            <div className="v6-eyebrow" style={{ marginBottom: 6 }}>
+              Set {snapshot.setNumber} · {snapshot.patch}
+              {stats.topCompName ? ` · Best: ${stats.topCompName}` : ''}
+            </div>
+            <h1 className="v6-hero-title">Match History</h1>
+            <div className="v6-row" style={{ gap: 12, marginTop: 12 }}>
+              <span className="v6-eyebrow">Last {Math.min(6, matches.length)}</span>
+              {matches.slice(0, 6).map((m) => {
+                const color = m.placement === 1 ? '#fbbf24' : m.placement <= 4 ? '#34d399' : '#fb7185';
+                const active = expandedId === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setExpandedId(m.id)}
+                    className="v6-num"
+                    style={{
+                      border: 'none',
+                      borderBottom: active ? `2px solid ${color}` : '2px solid transparent',
+                      background: 'transparent',
+                      color,
+                      fontSize: 13,
+                      fontWeight: 700,
+                      padding: '2px 2px 3px',
+                      cursor: 'pointer',
+                    }}
+                    title={`Jump to #${m.placement} ${m.compName}`}
+                  >
+                    #{m.placement}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Unboxed Typographic KPI Strip */}
+          <div className="v6-kpi-strip">
+            <div>
+              <div className="v6-num" style={{ fontSize: 26, fontWeight: 700, color: '#fff', lineHeight: 1 }}>
+                {stats.totalMatches > 0 ? stats.avgPlace.toFixed(2) : '—'}
+              </div>
+              <div className="v6-eyebrow" style={{ marginTop: 4 }}>
+                Avg Place · {stats.totalMatches}G
+              </div>
+            </div>
+            <div className="v6-kpi-div" />
+            <div>
+              <div className="v6-num" style={{ fontSize: 26, fontWeight: 700, color: '#38bdf8', lineHeight: 1 }}>
+                {stats.top4Rate}%
+              </div>
+              <div className="v6-eyebrow" style={{ marginTop: 4 }}>
+                Top 4 · {stats.winRate}% Win
+              </div>
+            </div>
+            <div className="v6-kpi-div" />
+            <div>
+              <div
+                className="v6-num"
+                style={{
+                  fontSize: 26,
+                  fontWeight: 700,
+                  color: stats.netLp >= 0 ? '#34d399' : '#fb7185',
+                  lineHeight: 1,
+                }}
+              >
+                {stats.netLp >= 0 ? `+${stats.netLp}` : stats.netLp} LP
+              </div>
+              <div className="v6-eyebrow" style={{ marginTop: 4 }}>
+                Net LP · Session
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Single-Row Filter Bar */}
+      <div className="v6-toolbar">
+        <div className="v6-row" style={{ gap: 6 }}>
           {(
             [
-              ['ALL', `All (${matches.length})`],
-              ['TOP4', 'Top 4'],
-              ['WIN', 'Wins'],
-              ['BOT4', 'Bot 4'],
+              ['ALL', `All ${matches.length}`],
+              ['TOP4', `Top 4 ${matches.filter((m) => m.placement <= 4).length}`],
+              ['WIN', `Wins ${matches.filter((m) => m.placement === 1).length}`],
+              ['BOT4', `Needs Review ${matches.filter((m) => m.placement >= 5).length}`],
             ] as [HistoryFilter, string][]
-          ).map(([id, label]) => (
+          ).map(([id, lbl]) => (
             <button
               key={id}
               type="button"
-              className="hv-pill"
+              className="v6-pill"
               aria-pressed={filter === id}
               onClick={() => setFilter(id)}
             >
-              {label}
+              {lbl}
             </button>
           ))}
         </div>
 
-        <div className="hv-filter-group">
+        <div className="v6-row" style={{ gap: 8 }}>
           <button
             type="button"
-            className="hv-btn hv-btn-primary hv-btn-xs"
-            onClick={onLogCurrentMatch}
-          >
-            <Flag size={12} /> Finish &amp; Log Live ({recordedStagesCount} stg)
-          </button>
-          <button
-            type="button"
-            className="hv-btn hv-btn-xs"
+            className="v6-btn"
             onClick={() => exportMatchHistoryJson(matches)}
-            disabled={matches.length === 0}
-            title="Export collected match data as JSON"
           >
-            <Download size={12} /> Export
+            <Download size={13} />
+            Export
+          </button>
+          <button type="button" className="v6-btn v6-btn-primary" onClick={onLogCurrentMatch}>
+            <Plus size={13} />
+            Log Match ({recordedStagesCount})
           </button>
         </div>
       </div>
 
-      {/* Expandable Match Cards */}
-      <div className="hv-comp-list compact">
-        {filtered.length === 0 ? (
-          <div className="hv-hud-panel" style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)' }}>
-            No matches match this filter yet. Finish a live game from the Overlay to record stats &amp; coaching tips.
-          </div>
-        ) : (
-          filtered.map((m) => {
-            const isExpanded = expandedId === m.id;
-            const boardUnits = m.units.filter((u) => u.location === 'board');
-            const placeClass = m.placement === 1 ? 'p1' : m.placement <= 4 ? 'top4' : 'bot4';
+      {/* Hairline Match Stream */}
+      <div style={{ paddingBottom: 32 }}>
+        {filtered.map((m) => {
+          const isOpen = expandedId === m.id;
+          const comp =
+            (m.compId ? snapshot.comps.find((c) => c.id === m.compId) : null) ??
+            snapshot.comps.find((c) => c.name.toLowerCase() === m.compName.toLowerCase()) ??
+            null;
+          const rowCls = m.placement === 1 ? 'p1' : m.placement <= 4 ? 'top4' : 'bot4';
+          const placeColor = m.placement === 1 ? '#fbbf24' : m.placement <= 4 ? '#34d399' : '#fb7185';
+          const lpColor = m.lpDelta >= 0 ? '#34d399' : '#fb7185';
 
-            return (
-              <article key={m.id} className={`hv-match-card ${placeClass} ${isExpanded ? 'expanded' : ''}`}>
+          return (
+            <article key={m.id} className={`v6-match-row ${rowCls}`}>
+              {comp && (
                 <div
-                  className="hv-match-row"
-                  onClick={() => setExpandedId(isExpanded ? null : m.id)}
-                >
-                  {/* Placement + Grade + Comp Summary */}
-                  <div className="hv-match-left">
-                    <div className={`hv-place-pill ${placeClass}`}>
-                      <span className="hv-place-num">#{m.placement}</span>
-                      <span className="hv-place-lp mono">{m.lpDelta >= 0 ? `+${m.lpDelta}` : m.lpDelta}</span>
-                    </div>
+                  className="v6-row-splash"
+                  style={{ backgroundImage: `url('${getCompSplashUrl(comp, snapshot.champions)}')`, opacity: 0.14 }}
+                />
+              )}
 
-                    <div className="hv-comp-meta">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <h2 style={{ margin: 0, fontSize: 13 }}>{m.compName}</h2>
-                        <span className={`hv-grade-pill grade-${m.summary.grade.replace('+', 'plus')}`}>
-                          {m.summary.grade}
-                        </span>
-                      </div>
-                      <div className="hv-tag-row">
-                        <span className="hv-tag mono">Stg {m.finalStage}</span>
-                        <span className="hv-tag mono">Lvl {m.finalLevel}</span>
-                        <span className="hv-tag" style={{ color: 'var(--text-muted)' }}>
-                          <Clock size={9} style={{ verticalAlign: -1, marginRight: 2 }} />
-                          {m.durationMin}m · {formatRelativeTime(m.playedAt)}
-                        </span>
-                      </div>
+              <button
+                type="button"
+                className="v6-match-head"
+                aria-expanded={isOpen}
+                onClick={() => setExpandedId(isOpen ? null : m.id)}
+              >
+                <div className="v6-row" style={{ gap: 12, flexWrap: 'nowrap', minWidth: 0 }}>
+                  <span className="v6-disp" style={{ fontSize: 24, fontWeight: 700, color: placeColor, minWidth: 34 }}>
+                    #{m.placement}
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      className="v6-disp"
+                      style={{ fontSize: 15, fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                    >
+                      {m.compName}
+                    </div>
+                    <div className="v6-num" style={{ fontSize: 11, color: 'var(--v6-muted)', whiteSpace: 'nowrap' }}>
+                      <span style={{ color: lpColor }}>{m.lpDelta >= 0 ? `+${m.lpDelta}` : m.lpDelta} LP</span> · {m.finalStage} ·{' '}
+                      {formatRelativeTime(m.playedAt)}
                     </div>
                   </div>
+                </div>
 
-                  {/* Final Board Champion Portraits */}
-                  <div className="hv-comp-units compact">
-                    {boardUnits.slice(0, 8).map((u, idx) => {
-                      const ch = snapshot.champions[u.championId];
-                      if (!ch) return null;
+                {/* Floating Champion Portraits */}
+                <div className="v6-roster-strip">
+                  {m.units.slice(0, 9).map((u, idx) => {
+                    const ch = snapshot.champions[u.championId];
+                    if (!ch) return null;
+                    const cost = ch.cost === 7 ? 7 : Math.min(5, Math.max(1, ch.cost));
+                    return (
+                      <div key={`${u.championId}-${idx}`} className="v6-unit">
+                        <div className="v6-unit-stars">{u.stars === 3 ? '★★★' : u.stars === 2 ? '★★' : ''}</div>
+                        <div className={`v6-unit-frame sm v6-cost-${cost}`}>
+                          <img src={ch.icon} alt={ch.name} loading="lazy" />
+                        </div>
+                        <div className="v6-unit-items">
+                          {u.items.slice(0, 3).map((itId, j) => {
+                            const it = snapshot.items[itId];
+                            if (!it) return null;
+                            return <img key={`${itId}-${j}`} src={it.icon} alt={it.name} loading="lazy" />;
+                          })}
+                        </div>
+                        <span className="v6-unit-name">{ch.name}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Bare Augment Icons + Unboxed Inline Grades */}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+                  <div className="v6-row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+                    {m.augments.slice(0, 3).map((augId) => {
+                      const aug = snapshot.augments.find((a) => a.id === augId);
+                      if (!aug) return null;
                       return (
-                        <ChampIcon
-                          key={`${u.championId}-${idx}`}
-                          champion={ch}
-                          size={34}
-                          stars={u.stars}
-                          showStarPip={u.stars >= 2}
-                          items={u.items}
-                          allItems={snapshot.items}
+                        <img
+                          key={aug.id}
+                          src={aug.icon}
+                          alt={aug.name}
+                          title={aug.name}
+                          style={{ width: 22, height: 22, borderRadius: 5, background: '#090b12' }}
                         />
                       );
                     })}
                   </div>
-
-                  {/* Quick Expand Toggle */}
-                  <div className="hv-comp-actions" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className="hv-btn hv-btn-xs"
-                      onClick={() => setExpandedId(isExpanded ? null : m.id)}
-                      aria-expanded={isExpanded}
-                    >
-                      <span>Review</span>
-                      {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                    </button>
+                  <div className="v6-num" style={{ fontSize: 11, color: 'var(--v6-muted)', whiteSpace: 'nowrap' }}>
+                    Econ <strong style={{ color: '#fbbf24' }}>{gradeLetter(m.summary.scores.econ)}</strong> · Items{' '}
+                    <strong style={{ color: '#38bdf8' }}>{gradeLetter(m.summary.scores.items)}</strong>
                   </div>
                 </div>
 
-                {/* Compact 1-Line Coaching Teaser when Collapsed */}
-                {!isExpanded && m.summary.improvements[0] && (
-                  <div
-                    className="hv-match-tip-teaser"
-                    onClick={() => setExpandedId(m.id)}
-                  >
-                    <Lightbulb size={12} color="var(--warn)" style={{ flex: 'none' }} />
-                    <span>{m.summary.improvements[0]}</span>
-                  </div>
-                )}
+                <ChevronDown
+                  size={16}
+                  style={{
+                    color: isOpen ? '#fff' : 'var(--v6-muted)',
+                    transform: isOpen ? 'rotate(180deg)' : 'none',
+                    transition: 'transform 140ms ease',
+                    justifySelf: 'end',
+                  }}
+                />
+              </button>
 
-                {/* Expanded Full Match Breakdown & Post-Match Coaching */}
-                {isExpanded && (
-                  <div className="hv-match-expand">
-                    {/* Left: Post-Match Improvement Summary & Scores */}
-                    <div className="hv-coach-box">
-                      <div className="hv-dock-head">
-                        <span className="hv-section-kicker" style={{ color: 'var(--warn)' }}>
-                          <Lightbulb size={12} /> Post-Match Coaching Summary
-                        </span>
-                        <span className={`hv-grade-pill grade-${m.summary.grade.replace('+', 'plus')}`}>
+              {/* Frameless 3-Column Open-Air Post-Match Coach Drawer */}
+              {isOpen && (
+                <div className="v6-drawer">
+                  <div>{renderSparkline(m)}</div>
+
+                  <div>
+                    <div className="v6-between" style={{ marginBottom: 10 }}>
+                      <span className="v6-eyebrow">Final Board</span>
+                      <span className="v6-num" style={{ fontSize: 11, color: 'var(--v6-muted)' }}>
+                        Lvl {m.finalLevel} · {m.finalGold}g left
+                      </span>
+                    </div>
+                    {comp ? (
+                      <div className="v6-hex-grid" style={{ maxWidth: 320 }}>
+                        {[0, 1, 2, 3].map((r) => (
+                          <div key={r} className={`v6-hex-row ${r % 2 === 1 ? 'odd' : 'even'}`}>
+                            {[0, 1, 2, 3, 4, 5, 6].map((c) => {
+                              const p = comp.hexBoard.find((h) => h.row === r && h.col === c);
+                              const ch = p ? snapshot.champions[p.championId] : null;
+                              if (!p || !ch) return <div key={c} className="v6-hex" aria-hidden="true" />;
+                              return (
+                                <div key={c} className={`v6-hex ${p.isCarry ? 'carry' : p.isTank ? 'tank' : 'filled'}`}>
+                                  <img src={ch.icon} alt={ch.name} loading="lazy" />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: 12, color: 'var(--v6-muted)' }}>{m.summary.headline}</div>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      <div className="v6-between">
+                        <span className="v6-eyebrow">Coach Takeaway</span>
+                        <span className="v6-num" style={{ fontSize: 11, color: '#fbbf24', fontWeight: 700 }}>
                           Grade {m.summary.grade}
                         </span>
                       </div>
 
-                      <div className="hv-score-bars">
-                        {[
-                          { label: 'Econ', val: m.summary.scores.econ },
-                          { label: 'Items', val: m.summary.scores.items },
-                          { label: 'Board', val: m.summary.scores.board },
-                        ].map((s) => (
-                          <div key={s.label} className="hv-score-row">
-                            <span className="hv-score-lbl">{s.label}</span>
-                            <div className="hv-score-track">
-                              <div
-                                className="hv-score-fill"
-                                style={{
-                                  width: `${s.val}%`,
-                                  background:
-                                    s.val >= 78
-                                      ? 'var(--ok)'
-                                      : s.val >= 60
-                                        ? 'var(--amethyst-400)'
-                                        : 'var(--warn)',
-                                }}
-                              />
-                            </div>
-                            <span className="mono hv-score-num">{s.val}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {m.summary.strengths.length > 0 && (
-                        <div className="hv-tag-row">
-                          {m.summary.strengths.map((s) => (
-                            <span key={s} className="hv-tag ok">
-                              <CheckCircle2 size={10} style={{ verticalAlign: -1, marginRight: 3 }} />
-                              {s}
-                            </span>
-                          ))}
+                      {m.summary.strengths[0] && (
+                        <div className="v6-coach-line">
+                          <strong style={{ color: '#34d399' }}>Worked — </strong>
+                          {m.summary.strengths[0]}
+                        </div>
+                      )}
+                      {m.summary.improvements[0] && (
+                        <div className="v6-coach-line fix">
+                          <strong style={{ color: '#fbbf24' }}>Next Game — </strong>
+                          {m.summary.improvements[0]}
                         </div>
                       )}
 
-                      <ul className="hv-coach-list">
-                        {m.summary.improvements.map((tip, idx) => (
-                          <li key={idx}>
-                            <Sparkles size={12} color="var(--amethyst-300)" style={{ flex: 'none', marginTop: 2 }} />
-                            <span>{tip}</span>
-                          </li>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 4 }}>
+                        {(
+                          [
+                            ['Econ', m.summary.scores.econ],
+                            ['Items', m.summary.scores.items],
+                            ['Board', m.summary.scores.board],
+                          ] as [string, number][]
+                        ).map(([lbl, score]) => (
+                          <div key={lbl}>
+                            <div className="v6-between v6-num" style={{ fontSize: 11 }}>
+                              <span style={{ color: 'var(--v6-muted)' }}>{lbl}</span>
+                              <span>
+                                {gradeLetter(score)} · {score}
+                              </span>
+                            </div>
+                            <div className="v6-thin-bar">
+                              <span style={{ width: `${Math.min(100, Math.max(8, score))}%` }} />
+                            </div>
+                          </div>
                         ))}
-                      </ul>
+                      </div>
                     </div>
 
-                    {/* Right: Collected Stage Curve + Traits + Augments + Bench Items */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      {m.rounds.length > 0 && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                          <span className="hv-section-kicker">Stage Econ &amp; HP Timeline</span>
-                          <div className="hv-round-strip">
-                            {m.rounds.map((r) => (
-                              <div key={r.stage} className="hv-round-chip mono">
-                                <strong>{r.stage}</strong>
-                                <span>L{r.level}</span>
-                                <span style={{ color: 'var(--warn)' }}>{r.gold}g</span>
-                                <span style={{ color: r.hp <= 25 ? 'var(--danger)' : 'var(--ok)' }}>
-                                  {r.hp}♥
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {m.activeTraits.length > 0 && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                          <span className="hv-section-kicker">Final Synergies</span>
-                          <div className="hv-icon-wrap">
-                            {m.activeTraits.map((ct) => {
-                              const tr = snapshot.traits[ct.traitId];
-                              if (!tr) return null;
-                              return (
-                                <span key={ct.traitId} className="hv-trait-chip active">
-                                  <img src={tr.icon} alt="" />
-                                  <span>{tr.name}</span>
-                                  <span className="mono" style={{ color: 'var(--amethyst-300)' }}>
-                                    {ct.count}
-                                  </span>
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {m.augments.length > 0 && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                          <span className="hv-section-kicker">Augments</span>
-                          <div className="hv-icon-wrap">
-                            {m.augments.map((augId) => {
-                              const aug = snapshot.augments.find((a) => a.id === augId);
-                              if (!aug) return null;
-                              return (
-                                <span key={augId} className="hv-trait-chip">
-                                  <img src={aug.icon} alt="" style={{ borderRadius: 3 }} />
-                                  <span>{aug.name}</span>
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {m.looseComponents.length > 0 && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <span className="hv-section-kicker">Unused Bench Components:</span>
-                          {m.looseComponents.map((cid, i) => {
-                            const it = snapshot.items[cid];
-                            return it ? <ItemIcon key={`${cid}-${i}`} item={it} size={22} /> : null;
-                          })}
-                        </div>
-                      )}
-
-                      <div style={{ display: 'flex', gap: 8, marginTop: 'auto', paddingTop: 4 }}>
-                        <button
-                          type="button"
-                          className="hv-btn hv-btn-primary hv-btn-xs"
-                          onClick={() => onLoadMatchInOverlay(m)}
-                        >
-                          <Play size={11} /> Load Board in Overlay
-                        </button>
-                        <button
-                          type="button"
-                          className="hv-btn hv-btn-xs"
-                          onClick={() => onDeleteMatch(m.id)}
-                          title="Remove from history"
-                        >
-                          <Trash2 size={11} /> Delete
-                        </button>
-                      </div>
+                    <div className="v6-between">
+                      <button type="button" className="v6-btn" onClick={() => onLoadMatchInOverlay(m)}>
+                        Practice in Live →
+                      </button>
+                      <button
+                        type="button"
+                        className="v6-icon-btn"
+                        title="Delete match"
+                        aria-label={`Delete ${m.compName} match`}
+                        onClick={() => onDeleteMatch(m.id)}
+                      >
+                        <Trash2 size={14} style={{ color: 'var(--v6-muted)' }} />
+                      </button>
                     </div>
                   </div>
-                )}
-              </article>
-            );
-          })
-        )}
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
     </div>
   );

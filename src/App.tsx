@@ -25,6 +25,7 @@ import { scanGameFrame } from './engine/visionScanner';
 import { upsertRoundSnapshot } from './engine/matchAnalyzer';
 import { loadMatchHistory, saveMatchHistory } from './services/matchHistoryService';
 import { LiveOverlayHud } from './components/LiveOverlayHud';
+import { LiveCompanionV6 } from './components/LiveCompanionV6';
 import { CompsTierList } from './components/CompsTierList';
 import { MatchHistoryPanel } from './components/MatchHistoryPanel';
 import { ItemMatrix } from './components/ItemMatrix';
@@ -34,10 +35,10 @@ import { LiveScannerModal } from './components/LiveScannerModal';
 import { DataSourcesModal } from './components/DataSourcesModal';
 import { PostMatchSummaryModal } from './components/PostMatchSummaryModal';
 
-type TabId = 'overlay' | 'comps' | 'history' | 'items' | 'augments' | 'unlocks';
-type DesignPreset = 'obsidian' | 'jade' | 'ivory' | 'cobalt';
+type TabId = 'comps' | 'overlay' | 'items' | 'augments' | 'history' | 'unlocks';
+type DesignPreset = 'obsidian' | 'blitz' | 'metatft';
 
-const DESIGN_STORAGE_KEY = 'hexveil_design_preset_v1';
+const DESIGN_STORAGE_KEY = 'hexveil_design_preset_v2';
 
 interface DesignOption {
   id: DesignPreset;
@@ -50,41 +51,33 @@ interface DesignOption {
 
 const DESIGN_OPTIONS: DesignOption[] = [
   {
-    id: 'cobalt',
-    label: 'Cobalt Bento',
-    layoutHint: 'Navy · Bento',
-    swatchBg: '#060a12',
-    swatchAccent: '#38bdf8',
-    themeColor: '#060a12',
-  },
-  {
     id: 'obsidian',
-    label: 'Obsidian',
-    layoutHint: 'Glass · Top Nav',
-    swatchBg: '#0d0917',
-    swatchAccent: '#a855f7',
-    themeColor: '#0d0818',
+    label: 'Obsidian Pro',
+    layoutHint: 'Purple · Top Nav',
+    swatchBg: '#07060d',
+    swatchAccent: '#a78bfa',
+    themeColor: '#07060d',
   },
   {
-    id: 'jade',
-    label: 'Jade Rail',
-    layoutHint: 'Flat · Left Rail',
-    swatchBg: '#0a0e11',
-    swatchAccent: '#10b981',
-    themeColor: '#0a0e11',
+    id: 'blitz',
+    label: 'Blitz Rail',
+    layoutHint: 'Crimson · Left Rail',
+    swatchBg: '#0a0d13',
+    swatchAccent: '#ef4444',
+    themeColor: '#0a0d13',
   },
   {
-    id: 'ivory',
-    label: 'Ivory Light',
-    layoutHint: 'Paper · Light',
-    swatchBg: '#f6f3ee',
-    swatchAccent: '#6d28d9',
-    themeColor: '#f6f3ee',
+    id: 'metatft',
+    label: 'MetaTFT Stream',
+    layoutHint: 'Teal · Hairline',
+    swatchBg: '#090c10',
+    swatchAccent: '#14b8a6',
+    themeColor: '#090c10',
   },
 ];
 
 function isValidDesign(val: string | null): val is DesignPreset {
-  return val === 'obsidian' || val === 'jade' || val === 'ivory' || val === 'cobalt';
+  return val === 'obsidian' || val === 'blitz' || val === 'metatft';
 }
 
 function loadSavedDesign(): DesignPreset {
@@ -94,7 +87,7 @@ function loadSavedDesign(): DesignPreset {
   } catch {
     // Ignore storage access errors in restricted privacy contexts
   }
-  return 'cobalt';
+  return 'obsidian';
 }
 
 export default function App() {
@@ -103,7 +96,11 @@ export default function App() {
     return params.get('mode') === 'overlay';
   }, []);
 
-  const [tab, setTab] = useState<TabId>('overlay');
+  const [tab, setTab] = useState<TabId>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode');
+    return mode === 'overlay' || mode === 'mobile-overlay' ? 'overlay' : 'comps';
+  });
   const [design, setDesign] = useState<DesignPreset>(() => loadSavedDesign());
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const themePickerRef = useRef<HTMLDivElement | null>(null);
@@ -509,159 +506,19 @@ export default function App() {
     setTab('overlay');
   };
 
-  const navItems: { id: TabId; label: string; icon: typeof Layers }[] = [
-    { id: 'overlay', label: 'Overlay', icon: Layers },
-    { id: 'comps', label: 'Comps', icon: Trophy },
-    { id: 'history', label: 'History', icon: History },
-    { id: 'items', label: 'Items', icon: Hammer },
-    { id: 'augments', label: 'Augs', icon: Sparkles },
-    { id: 'unlocks', label: 'Unlocks', icon: Lock },
+  const navItems: { id: TabId; label: string; shortLabel: string; icon: typeof Layers }[] = [
+    { id: 'comps', label: 'Tier List', shortLabel: 'Tier', icon: Trophy },
+    { id: 'overlay', label: 'Live Match', shortLabel: 'Live', icon: Layers },
+    { id: 'items', label: 'Items', shortLabel: 'Items', icon: Hammer },
+    { id: 'augments', label: 'Augments', shortLabel: 'Augs', icon: Sparkles },
+    { id: 'history', label: 'Matches', shortLabel: 'Log', icon: History },
   ];
 
-  return (
-    <div
-      className={`hv-app ${isElectronOverlay ? 'is-overlay' : ''} ${isAndroidOverlay ? 'is-mobile-overlay' : ''}`}
-      data-design={design}
-    >
-      {!isElectronOverlay && (
-        <header className="hv-topbar">
-          <div className="hv-brand">
-            <img className="hv-brand-logo" src="./hexveil-logo.jpg" alt="HEXVEIL emblem" />
-            <span className="hv-brand-wordmark">HEXVEIL</span>
-            <span className="hv-patch-chip">
-              Set {snapshot.setNumber} · {snapshot.patch}
-            </span>
-          </div>
-
-          <nav className="hv-nav" aria-label="Main navigation">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="hv-nav-btn"
-                  aria-current={tab === item.id ? 'page' : undefined}
-                  onClick={() => setTab(item.id)}
-                >
-                  <Icon size={14} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="hv-actions">
-            <button
-              type="button"
-              className="hv-btn hv-sync-btn"
-              onClick={() => setSourcesOpen(true)}
-              title="Data Sources & Live Sync"
-              aria-label={`Data Sources: ${syncLabel}`}
-            >
-              <span className={`hv-sync-dot ${syncing ? 'syncing' : ''}`} />
-              <span className="hv-sync-label">{syncLabel}</span>
-            </button>
-
-            <div className="hv-theme-picker" ref={themePickerRef}>
-              <button
-                type="button"
-                className="hv-btn hv-theme-trigger"
-                onClick={() => setThemeMenuOpen((prev) => !prev)}
-                aria-expanded={themeMenuOpen}
-                aria-controls={themeMenuId}
-                title={`Theme & Layout: ${activeDesign.label}`}
-                aria-label={`Switch theme and layout (current: ${activeDesign.label})`}
-              >
-                <Palette size={14} />
-                <span className="hv-theme-label">{activeDesign.label}</span>
-                <span
-                  className="hv-theme-dot"
-                  style={{ background: activeDesign.swatchAccent }}
-                  aria-hidden="true"
-                />
-              </button>
-
-              {themeMenuOpen && (
-                <div
-                  id={themeMenuId}
-                  className="hv-theme-menu"
-                  role="group"
-                  aria-label="Theme and layout presets"
-                >
-                  <div className="hv-theme-menu-head">Theme &amp; Layout</div>
-                  {DESIGN_OPTIONS.map((opt) => {
-                    const selected = opt.id === design;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        className={`hv-theme-option ${selected ? 'active' : ''}`}
-                        aria-pressed={selected}
-                        onClick={() => {
-                          setDesign(opt.id);
-                          (window as any).hexveilDesktop?.syncDesign?.(opt.id);
-                          setThemeMenuOpen(false);
-                        }}
-                      >
-                        <span
-                          className="hv-theme-swatch"
-                          style={{ background: opt.swatchBg }}
-                          aria-hidden="true"
-                        >
-                          <span
-                            className="hv-theme-swatch-accent"
-                            style={{ background: opt.swatchAccent }}
-                          />
-                        </span>
-                        <span className="hv-theme-opt-text">
-                          <span className="hv-theme-opt-name">{opt.label}</span>
-                          <span className="hv-theme-opt-hint">{opt.layoutHint}</span>
-                        </span>
-                        {selected && <Check size={13} className="hv-theme-check" aria-hidden="true" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {isElectronDesktop && (
-              <button
-                type="button"
-                className={`hv-btn ${pcOverlayStatus.visible ? 'hv-btn-primary' : ''}`}
-                onClick={() => (window as any).hexveilDesktop?.toggleOverlay?.()}
-                title="Show or Hide Transparent PC In-Game Overlay (Ctrl+Shift+O)"
-              >
-                <span className={`hv-sync-dot ${pcOverlayStatus.visible ? '' : 'off'}`} />
-                <span>{pcOverlayStatus.visible ? 'Overlay ON' : 'Launch Overlay'}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              className="hv-btn hv-btn-primary"
-              onClick={handleOpenScanner}
-              title={isAndroidOverlay ? 'Scan Mobile TFT Screen' : 'Attach TFT Game Window or Scan Screenshot'}
-            >
-              <ScanEye size={14} />
-              <span>{isAndroidOverlay ? 'Scan' : 'Detect'}</span>
-            </button>
-
-            <button
-              type="button"
-              className="hv-btn hv-btn-icon hv-db-btn"
-              onClick={() => setSourcesOpen(true)}
-              aria-label="Trusted data sources"
-            >
-              <Database size={14} />
-            </button>
-          </div>
-        </header>
-      )}
-
-      <main className={`hv-main ${tab === 'overlay' || isElectronOverlay ? 'overlay-stage' : ''}`}>
-        {(tab === 'overlay' || isElectronOverlay) && (
+  // Transparent PC In-Game Overlay window keeps the proven compact HUD shell
+  if (isElectronOverlay) {
+    return (
+      <div className="hv-app is-overlay" data-design={design}>
+        <main className="hv-main overlay-stage">
           <LiveOverlayHud
             snapshot={snapshot}
             gameState={gameState}
@@ -675,73 +532,295 @@ export default function App() {
             recordedStagesCount={recordedRounds.length}
             activeStream={activeStream}
             onStopStream={handleStopStream}
-            isElectronOverlay={isElectronOverlay}
+            isElectronOverlay
             overlayHardLocked={pcOverlayStatus.hardLocked}
           />
+        </main>
+        <LiveScannerModal
+          open={scannerOpen}
+          onClose={() => setScannerOpen(false)}
+          snapshot={snapshot}
+          onStartLiveStream={(stream) => setActiveStream(stream)}
+          onApplyScanResult={handleApplyScan}
+        />
+        <DataSourcesModal
+          open={sourcesOpen}
+          onClose={() => setSourcesOpen(false)}
+          snapshot={snapshot}
+          syncing={syncing}
+          onSyncNow={handleSyncLive}
+        />
+        <PostMatchSummaryModal
+          open={postMatchOpen}
+          onClose={() => setPostMatchOpen(false)}
+          snapshot={snapshot}
+          gameState={gameState}
+          advice={advice}
+          recordedRounds={recordedRounds}
+          autoTriggered={postMatchAuto}
+          onSaveMatch={handleSaveMatch}
+        />
+        {scanToast && (
+          <div className="hv-scan-toast mono" role="status" aria-live="polite">
+            {scanToast}
+          </div>
         )}
+      </div>
+    );
+  }
 
-        {!isElectronOverlay && tab === 'comps' && (
-          <CompsTierList
-            snapshot={snapshot}
-            gameState={gameState}
-            onPinComp={handlePinComp}
-            onOpenInOverlay={handleOpenInOverlay}
-          />
-        )}
-
-        {!isElectronOverlay && tab === 'history' && (
-          <MatchHistoryPanel
-            snapshot={snapshot}
-            matches={matches}
-            recordedStagesCount={recordedRounds.length}
-            onLogCurrentMatch={() => {
-              setPostMatchAuto(false);
-              setPostMatchOpen(true);
-            }}
-            onLoadMatchInOverlay={handleLoadMatchInOverlay}
-            onDeleteMatch={handleDeleteMatch}
-          />
-        )}
-
-        {!isElectronOverlay && tab === 'items' && (
-          <ItemMatrix snapshot={snapshot} gameState={gameState} />
-        )}
-
-        {!isElectronOverlay && tab === 'augments' && <AugmentsPanel snapshot={snapshot} />}
-
-        {!isElectronOverlay && tab === 'unlocks' && <UnlocksPanel snapshot={snapshot} />}
-      </main>
-
-      {!isElectronOverlay && (
-        <nav className="hv-mobile-nav" aria-label="Mobile navigation">
+  return (
+    <div
+      className={`v6-shell ${isAndroidOverlay ? 'is-mobile-overlay' : ''}`}
+      data-design={design}
+    >
+      <div className="v6-shell-body">
+        {/* Blitz Rail Left Esports Dock (shown when design === 'blitz' on desktop) */}
+        <aside className="v6-blitz-rail" aria-label="Blitz esports navigation">
+          <div className="v6-rail-brand">
+            <img src="./hexveil-logo.jpg" alt="HEXVEIL" />
+            <span className="v6-num" style={{ fontSize: 9.5, color: 'var(--v6-accent)', fontWeight: 700 }}>
+              {snapshot.patch}
+            </span>
+          </div>
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={item.id}
                 type="button"
-                className="hv-mobile-nav-btn"
+                className="v6-rail-btn"
                 aria-current={tab === item.id ? 'page' : undefined}
                 onClick={() => setTab(item.id)}
               >
-                <Icon size={17} />
-                <span>{item.label}</span>
+                <Icon size={16} />
+                <span>{item.shortLabel}</span>
               </button>
             );
           })}
-        </nav>
-      )}
+        </aside>
 
-      {!isElectronOverlay && (
-        <footer className="hv-footer">
-          <span>
-            HEXVEIL · Data via MetaTFT &amp; Riot Data Dragon ({snapshot.ddragonVersion})
-          </span>
-          <span>
-            Not endorsed by Riot Games. League of Legends &amp; Teamfight Tactics are trademarks of Riot Games, Inc.
-          </span>
-        </footer>
-      )}
+        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+          <header className="v6-topbar">
+            <div className="v6-row" style={{ gap: 18, flexWrap: 'nowrap' }}>
+              <div className="v6-brand">
+                <img src="./hexveil-logo.jpg" alt="HEXVEIL emblem" />
+                <span>HEXVEIL</span>
+                <span className="v6-patch">{snapshot.patch}</span>
+              </div>
+
+              <nav className="v6-nav-links" aria-label="Main navigation">
+                {navItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="v6-nav-btn"
+                    aria-current={tab === item.id ? 'page' : undefined}
+                    onClick={() => setTab(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+
+            <div className="v6-actions">
+              <button
+                type="button"
+                className="v6-btn"
+                onClick={() => setTab(tab === 'unlocks' ? 'comps' : 'unlocks')}
+                aria-pressed={tab === 'unlocks'}
+                title="Set 19 Unlockable Champions"
+              >
+                <Lock size={13} />
+                <span className="hv-theme-label">Unlocks</span>
+              </button>
+
+              <div className="hv-theme-picker" ref={themePickerRef}>
+                <button
+                  type="button"
+                  className="v6-btn"
+                  onClick={() => setThemeMenuOpen((prev) => !prev)}
+                  aria-expanded={themeMenuOpen}
+                  aria-controls={themeMenuId}
+                  title={`Theme: ${activeDesign.label}`}
+                >
+                  <Palette size={13} />
+                  <span className="hv-theme-label">{activeDesign.label}</span>
+                  <span
+                    className="hv-theme-dot"
+                    style={{ background: activeDesign.swatchAccent }}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {themeMenuOpen && (
+                  <div
+                    id={themeMenuId}
+                    className="hv-theme-menu"
+                    role="group"
+                    aria-label="Theme and layout presets"
+                  >
+                    <div className="hv-theme-menu-head">Theme &amp; Layout</div>
+                    {DESIGN_OPTIONS.map((opt) => {
+                      const selected = opt.id === design;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          className={`hv-theme-option ${selected ? 'active' : ''}`}
+                          aria-pressed={selected}
+                          onClick={() => {
+                            setDesign(opt.id);
+                            (window as any).hexveilDesktop?.syncDesign?.(opt.id);
+                            setThemeMenuOpen(false);
+                          }}
+                        >
+                          <span
+                            className="hv-theme-swatch"
+                            style={{ background: opt.swatchBg }}
+                            aria-hidden="true"
+                          >
+                            <span
+                              className="hv-theme-swatch-accent"
+                              style={{ background: opt.swatchAccent }}
+                            />
+                          </span>
+                          <span className="hv-theme-opt-text">
+                            <span className="hv-theme-opt-name">{opt.label}</span>
+                            <span className="hv-theme-opt-hint">{opt.layoutHint}</span>
+                          </span>
+                          {selected && <Check size={13} className="hv-theme-check" aria-hidden="true" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {isElectronDesktop && (
+                <button
+                  type="button"
+                  className={`v6-btn ${pcOverlayStatus.visible ? 'v6-btn-primary' : ''}`}
+                  onClick={() => (window as any).hexveilDesktop?.toggleOverlay?.()}
+                  title="Show or Hide Transparent PC In-Game Overlay (Ctrl+Shift+O)"
+                >
+                  <span className={`hv-sync-dot ${pcOverlayStatus.visible ? '' : 'off'}`} />
+                  <span>{pcOverlayStatus.visible ? 'Overlay ON' : 'PC Overlay'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="v6-btn v6-btn-primary"
+                onClick={handleOpenScanner}
+                title={isAndroidOverlay ? 'Scan Mobile TFT Screen' : 'Attach TFT Game Window or Scan Screenshot'}
+              >
+                <ScanEye size={13} />
+                <span>{isAndroidOverlay ? 'Scan' : 'Detect'}</span>
+              </button>
+
+              <button
+                type="button"
+                className="v6-icon-btn"
+                onClick={() => setSourcesOpen(true)}
+                title={`Data Sources (${syncLabel})`}
+                aria-label={`Data Sources: ${syncLabel}`}
+              >
+                <Database size={14} style={{ color: 'var(--v6-muted)' }} />
+              </button>
+            </div>
+          </header>
+
+          <main className="v6-main">
+            {tab === 'comps' && (
+              <CompsTierList
+                snapshot={snapshot}
+                gameState={gameState}
+                design={design}
+                onPinComp={handlePinComp}
+                onOpenInOverlay={handleOpenInOverlay}
+              />
+            )}
+
+            {tab === 'overlay' && (
+              <LiveCompanionV6
+                snapshot={snapshot}
+                gameState={gameState}
+                advice={advice}
+                onUpdateState={handleUpdateGameState}
+                onOpenScanner={handleOpenScanner}
+                onFinishMatch={() => {
+                  setPostMatchAuto(false);
+                  setPostMatchOpen(true);
+                }}
+                onSwitchToComps={() => setTab('comps')}
+                onPinComp={(compId) => handlePinComp(compId)}
+                recordedStagesCount={recordedRounds.length}
+              />
+            )}
+
+            {tab === 'items' && (
+              <ItemMatrix
+                snapshot={snapshot}
+                gameState={gameState}
+                onOpenComp={handleOpenInOverlay}
+              />
+            )}
+
+            {tab === 'augments' && (
+              <AugmentsPanel snapshot={snapshot} onOpenComp={handleOpenInOverlay} />
+            )}
+
+            {tab === 'history' && (
+              <MatchHistoryPanel
+                snapshot={snapshot}
+                matches={matches}
+                recordedStagesCount={recordedRounds.length}
+                onLogCurrentMatch={() => {
+                  setPostMatchAuto(false);
+                  setPostMatchOpen(true);
+                }}
+                onLoadMatchInOverlay={handleLoadMatchInOverlay}
+                onDeleteMatch={handleDeleteMatch}
+              />
+            )}
+
+            {tab === 'unlocks' && (
+              <div style={{ padding: '20px 28px' }}>
+                <UnlocksPanel snapshot={snapshot} />
+              </div>
+            )}
+          </main>
+
+          <footer className="v6-footer">
+            <span>
+              HEXVEIL · Set {snapshot.setNumber} ({snapshot.patch}) · MetaTFT &amp; Riot Data Dragon ({snapshot.ddragonVersion})
+            </span>
+            <span>
+              Not endorsed by Riot Games. League of Legends &amp; Teamfight Tactics are trademarks of Riot Games, Inc.
+            </span>
+          </footer>
+        </div>
+      </div>
+
+      <nav className="v6-mobile-nav" aria-label="Mobile navigation">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className="v6-mobile-btn"
+              aria-current={tab === item.id ? 'page' : undefined}
+              onClick={() => setTab(item.id)}
+            >
+              <Icon size={17} />
+              <span>{item.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       <LiveScannerModal
         open={scannerOpen}

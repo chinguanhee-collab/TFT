@@ -1,323 +1,516 @@
 import { useState, useMemo } from 'react';
-import {
-  Search,
-  Pin,
-  PinOff,
-  ChevronDown,
-  ChevronUp,
-  TrendingUp,
-  TrendingDown,
-  Lock,
-} from 'lucide-react';
-import type { CompStyle, LiveGameState, MetaComp, SetSnapshot, TierRank } from '../types/tft';
-import { SET_19_UNLOCKS } from '../data/set19-rules';
-import { scoreCompMatch } from '../engine/advisorEngine';
-import { ChampIcon } from './ChampIcon';
-import { ItemIcon } from './ItemIcon';
-import { HexBoard } from './HexBoard';
+import { Search, ChevronDown, Lock } from 'lucide-react';
+import type { LiveGameState, MetaComp, SetSnapshot, TierRank } from '../types/tft';
+import { BASE_COMPONENTS, COMPONENT_SHORT, SET_19_UNLOCKS } from '../data/set19-rules';
+import { getCompSplashUrl, getCompStarChampion } from '../utils/v6Helpers';
 
 interface CompsTierListProps {
   snapshot: SetSnapshot;
   gameState: LiveGameState;
+  design?: 'obsidian' | 'blitz' | 'metatft';
   onPinComp: (compId: string | null) => void;
   onOpenInOverlay: (compId: string) => void;
 }
 
-const TIERS: ('ALL' | TierRank)[] = ['ALL', 'S', 'A', 'B', 'C'];
-const STYLES: ('ALL' | CompStyle)[] = ['ALL', 'Lvl 5', 'Lvl 6', 'Lvl 7', 'Fast 8', 'Fast 9'];
+type TierStyleFilter = 'ALL' | 'S' | 'A' | 'B' | 'REROLL' | 'FAST';
 
 export function CompsTierList({
   snapshot,
   gameState,
+  design = 'obsidian',
   onPinComp,
   onOpenInOverlay,
 }: CompsTierListProps) {
-  const [tierFilter, setTierFilter] = useState<'ALL' | TierRank>('ALL');
-  const [styleFilter, setStyleFilter] = useState<'ALL' | CompStyle>('ALL');
+  const [heroCompId, setHeroCompId] = useState<string>(snapshot.comps[0]?.id ?? '');
+  const [filter, setFilter] = useState<TierStyleFilter>('ALL');
+  const [compIconFilter, setCompIconFilter] = useState<string>('ALL');
   const [query, setQuery] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(snapshot.comps[0]?.id ?? null);
 
-  const ownedSet = useMemo(() => new Set(gameState.units.map((u) => u.championId)), [gameState.units]);
+  const heroComp = useMemo(
+    () => snapshot.comps.find((c) => c.id === heroCompId) ?? snapshot.comps[0],
+    [snapshot.comps, heroCompId]
+  );
 
-  const scoredComps = useMemo(() => {
+  const top3 = useMemo(() => snapshot.comps.slice(0, 3), [snapshot.comps]);
+
+  const filteredComps = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return snapshot.comps
-      .filter((c) => {
-        if (tierFilter !== 'ALL' && c.tier !== tierFilter) return false;
-        if (styleFilter !== 'ALL' && c.style !== styleFilter) return false;
-        if (q) {
-          const inName = c.name.toLowerCase().includes(q);
-          const inUnits = c.units.some((uId) =>
-            snapshot.champions[uId]?.name.toLowerCase().includes(q)
-          );
-          const inTraits = c.coreTraits.some((t) =>
-            snapshot.traits[t.traitId]?.name.toLowerCase().includes(q)
-          );
-          return inName || inUnits || inTraits;
-        }
-        return true;
-      })
-      .map((comp) => ({
-        comp,
-        rec: scoreCompMatch(comp, gameState, snapshot),
-      }));
-  }, [snapshot, gameState, tierFilter, styleFilter, query]);
+    return snapshot.comps.filter((c) => {
+      if (filter === 'S' && c.tier !== 'S') return false;
+      if (filter === 'A' && c.tier !== 'A') return false;
+      if (filter === 'B' && c.tier !== 'B') return false;
+      if (filter === 'REROLL' && !c.style.startsWith('Lvl')) return false;
+      if (filter === 'FAST' && !c.style.startsWith('Fast')) return false;
+      if (compIconFilter !== 'ALL') {
+        const usesComp = c.builds.some((b) =>
+          b.items.some((itemId) => snapshot.items[itemId]?.recipe?.includes(compIconFilter))
+        );
+        if (!usesComp) return false;
+      }
+      if (q) {
+        const inName = c.name.toLowerCase().includes(q);
+        const inUnits = c.units.some((uId) => snapshot.champions[uId]?.name.toLowerCase().includes(q));
+        const inTraits = c.coreTraits.some((t) => snapshot.traits[t.traitId]?.name.toLowerCase().includes(q));
+        return inName || inUnits || inTraits;
+      }
+      return true;
+    });
+  }, [snapshot, filter, compIconFilter, query]);
 
-  const getBuildMap = (comp: MetaComp) => {
-    const m = new Map<string, string[]>();
-    for (const b of comp.builds) m.set(b.championId, b.items);
-    return m;
+  const renderUnitTile = (unitId: string, comp: MetaComp, small = false) => {
+    const ch = snapshot.champions[unitId];
+    if (!ch) return null;
+    const build = comp.builds.find((b) => b.championId === unitId);
+    const items = build?.items.slice(0, 3) ?? [];
+    const isThree = comp.threeStarTargets.includes(unitId);
+    const cost = ch.cost === 7 ? 7 : Math.min(5, Math.max(1, ch.cost));
+
+    return (
+      <div key={unitId} className="v6-unit" title={`${ch.name} (${ch.cost}g)`}>
+        <div className="v6-unit-stars">{isThree ? '★★★' : ''}</div>
+        <div className={`v6-unit-frame ${small ? 'sm' : ''} v6-cost-${cost}`}>
+          <img src={ch.icon} alt={ch.name} loading="lazy" />
+        </div>
+        <div className="v6-unit-items">
+          {items.map((itId, i) => {
+            const it = snapshot.items[itId];
+            if (!it) return null;
+            return <img key={`${itId}-${i}`} src={it.icon} alt={it.name} title={it.name} loading="lazy" />;
+          })}
+        </div>
+        <span className="v6-unit-name">{ch.name}</span>
+      </div>
+    );
   };
+
+  const renderFramelessHex = (comp: MetaComp) => {
+    const map = new Map(comp.hexBoard.map((p) => [`${p.row}-${p.col}`, p]));
+    return (
+      <div className="v6-hex-grid" role="grid" aria-label={`${comp.name} 4 by 7 positioning`}>
+        {[0, 1, 2, 3].map((r) => (
+          <div key={r} className={`v6-hex-row ${r % 2 === 1 ? 'odd' : 'even'}`} role="row">
+            {[0, 1, 2, 3, 4, 5, 6].map((c) => {
+              const u = map.get(`${r}-${c}`);
+              const ch = u ? snapshot.champions[u.championId] : null;
+              if (!u || !ch) return <div key={c} className="v6-hex" aria-hidden="true" />;
+              const cls = u.isCarry ? 'carry' : u.isTank ? 'tank' : 'filled';
+              return (
+                <div key={c} className={`v6-hex ${cls}`} title={`${ch.name} (${ch.cost}g)`}>
+                  <img src={ch.icon} alt={ch.name} loading="lazy" />
+                  {u.isCarry && <span className="v6-hex-tag">CARRY</span>}
+                  {!u.isCarry && u.isTank && <span className="v6-hex-tag tank">TANK</span>}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  const sAugments = useMemo(
+    () => snapshot.augments.filter((a) => a.tier === 'S').slice(0, 3),
+    [snapshot.augments]
+  );
 
   return (
     <div>
-      {/* Clean Filter Bar */}
-      <div className="hv-filter-bar">
-        <div className="hv-filter-group" role="group" aria-label="Filter by tier">
-          {TIERS.map((t) => (
+      {/* Hero Banner: Dual Split S-Tier on Blitz Rail, Full-Bleed Splash on Obsidian Pro / MetaTFT */}
+      {design === 'blitz' ? (
+        <section className="v6-dual-hero" aria-label="Featured S-Tier Comps">
+          {snapshot.comps.slice(0, 2).map((c) => (
+            <article key={c.id} className="v6-dual-card">
+              <div
+                className="v6-hero-bg"
+                style={{ backgroundImage: `url('${getCompSplashUrl(c, snapshot.champions)}')`, opacity: 0.54 }}
+              />
+              <div className="v6-hero-scrim" />
+              <div className="v6-hero-fg v6-between">
+                <div className="v6-row" style={{ gap: 10 }}>
+                  <span className={`v6-tier ${c.tier}`}>{c.tier}</span>
+                  <div>
+                    <div className="v6-disp" style={{ fontSize: 21, fontWeight: 700, color: '#fff' }}>
+                      {c.name}
+                    </div>
+                    <div className="v6-row" style={{ gap: 8, marginTop: 3 }}>
+                      <span className="v6-eyebrow" style={{ color: '#cbd5e1' }}>
+                        {c.style}
+                      </span>
+                      <span className="v6-num" style={{ fontSize: 12, fontWeight: 700, color: '#34d399' }}>
+                        {c.avgPlace.toFixed(2)} avg
+                      </span>
+                      <span className="v6-num" style={{ fontSize: 12, color: '#cbd5e1' }}>
+                        {c.top4Rate}% Top 4
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" className="v6-btn v6-btn-primary" onClick={() => onOpenInOverlay(c.id)}>
+                  Pin Live →
+                </button>
+              </div>
+              <div className="v6-hero-fg v6-roster-strip" style={{ gap: 7 }}>
+                {c.units.map((u) => renderUnitTile(u, c, true))}
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : (
+        heroComp && (
+          <section className="v6-hero" aria-label="Featured S-Tier Comp">
+            <div
+              className="v6-hero-bg"
+              style={{ backgroundImage: `url('${getCompSplashUrl(heroComp, snapshot.champions)}')` }}
+            />
+            <div className="v6-hero-scrim" />
+
+            <div className="v6-hero-fg v6-between" style={{ alignItems: 'flex-start' }}>
+              <div>
+                <div className="v6-row" style={{ gap: 10, marginBottom: 8 }}>
+                  <span className={`v6-tier ${heroComp.tier}`}>{heroComp.tier}</span>
+                  <span className="v6-eyebrow" style={{ color: '#e2e8f0' }}>
+                    {heroComp.style}
+                  </span>
+                  <span className="v6-num" style={{ fontSize: 13, fontWeight: 700, color: '#34d399' }}>
+                    {heroComp.avgPlace.toFixed(2)} AVG
+                  </span>
+                  <span className="v6-num" style={{ fontSize: 13, color: '#cbd5e1' }}>
+                    {heroComp.top4Rate}% TOP 4
+                  </span>
+                </div>
+                <h1 className="v6-hero-title">{heroComp.name}</h1>
+              </div>
+
+              <div className="v6-row" style={{ gap: 8 }}>
+                <button type="button" className="v6-btn v6-btn-primary" onClick={() => onOpenInOverlay(heroComp.id)}>
+                  Pin to Live →
+                </button>
+                <button
+                  type="button"
+                  className="v6-btn"
+                  onClick={() => setExpandedId(expandedId === heroComp.id ? null : heroComp.id)}
+                >
+                  Board &amp; Recipes
+                </button>
+              </div>
+            </div>
+
+            <div className="v6-hero-fg v6-roster-strip" style={{ gap: 10 }}>
+              {heroComp.units.map((u) => renderUnitTile(u, heroComp, false))}
+            </div>
+
+            <div className="v6-hero-fg v6-row" style={{ gap: 8 }}>
+              {top3.map((c) => {
+                const star = getCompStarChampion(c, snapshot.champions);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="v6-hero-pick"
+                    aria-pressed={heroComp.id === c.id}
+                    onClick={() => setHeroCompId(c.id)}
+                  >
+                    {star && <img src={star.icon} alt="" />}
+                    <span>{c.name}</span>
+                    <span className="v6-num" style={{ fontSize: 10.5, opacity: 0.78 }}>
+                      {c.avgPlace.toFixed(2)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )
+      )}
+
+      {/* Single-Row Visual Filter Bar (Tiers + Styles + 8 Component Icons + Search) */}
+      <div className="v6-toolbar">
+        <div className="v6-row" role="group" aria-label="Filter comps by tier or style" style={{ gap: 5 }}>
+          {(
+            [
+              ['ALL', `All (${snapshot.comps.length})`],
+              ['S', 'S Tier'],
+              ['A', 'A Tier'],
+              ['B', 'B Tier'],
+              ['REROLL', 'Reroll'],
+              ['FAST', 'Fast 8/9'],
+            ] as [TierStyleFilter, string][]
+          ).map(([id, label]) => (
             <button
-              key={t}
+              key={id}
               type="button"
-              className="hv-pill"
-              aria-pressed={tierFilter === t}
-              onClick={() => setTierFilter(t)}
+              className="v6-pill"
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
             >
-              {t === 'ALL' ? 'All Tiers' : `${t} Tier`}
+              {label}
             </button>
           ))}
         </div>
 
-        <div className="hv-filter-group" role="group" aria-label="Filter by leveling style">
-          {STYLES.map((st) => (
+        <div className="v6-row" style={{ gap: 5 }}>
+          <button
+            type="button"
+            className="v6-pill"
+            aria-pressed={compIconFilter === 'ALL'}
+            onClick={() => setCompIconFilter('ALL')}
+          >
+            Any Item
+          </button>
+          {BASE_COMPONENTS.filter((id) => !id.includes('Spatula') && !id.includes('FryingPan')).map((cid) => (
             <button
-              key={st}
+              key={cid}
               type="button"
-              className="hv-pill"
-              aria-pressed={styleFilter === st}
-              onClick={() => setStyleFilter(st)}
+              className="v6-icon-btn"
+              aria-pressed={compIconFilter === cid}
+              onClick={() => setCompIconFilter(compIconFilter === cid ? 'ALL' : cid)}
+              title={`Filter comps using ${COMPONENT_SHORT[cid]}`}
             >
-              {st === 'ALL' ? 'All Styles' : st}
+              <img src={snapshot.items[cid]?.icon} alt={COMPONENT_SHORT[cid]} />
             </button>
           ))}
-        </div>
-
-        <div className="hv-search-wrap">
-          <Search size={13} />
-          <input
-            type="search"
-            className="hv-search"
-            placeholder="Champion, trait, comp..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search comps"
-          />
+          <div className="v6-search" style={{ marginLeft: 4 }}>
+            <Search size={13} />
+            <input
+              type="search"
+              placeholder="Comp or unit..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search comps"
+            />
+          </div>
         </div>
       </div>
 
-      {/* Compact Comps Tier List (Extra Info Lives in Drop-Down) */}
-      <div className="hv-comp-list compact">
-        {scoredComps.map(({ comp, rec }) => {
-          const isPinned = gameState.pinnedCompId === comp.id;
-          const isExpanded = expandedId === comp.id;
-          const buildMap = getBuildMap(comp);
-          const starSet = new Set(comp.threeStarTargets);
+      {/* Full-Width Expandable Comp Tier List */}
+      <section className="v6-comp-list" aria-label="Meta Comps Tier List">
+        {filteredComps.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--v6-muted)' }}>
+            No comps match that filter.{' '}
+            <button
+              type="button"
+              className="v6-btn"
+              style={{ marginLeft: 8 }}
+              onClick={() => {
+                setFilter('ALL');
+                setCompIconFilter('ALL');
+                setQuery('');
+              }}
+            >
+              Show All
+            </button>
+          </div>
+        ) : (
+          filteredComps.map((comp) => {
+            const isOpen = expandedId === comp.id;
+            const isPinned = gameState.pinnedCompId === comp.id;
+            const opener = comp.units.slice(0, 4);
+            const unlockCount = comp.units.filter((u) => Boolean(SET_19_UNLOCKS[u])).length;
 
-          return (
-            <article key={comp.id} className={`hv-comp-card ${isPinned ? 'pinned' : ''} ${isExpanded ? 'expanded' : ''}`}>
-              <div
-                className="hv-comp-row compact"
-                onClick={() => setExpandedId(isExpanded ? null : comp.id)}
-              >
-                {/* Left: Tier + Name + Style */}
-                <div className="hv-comp-id">
-                  <span className={`hv-tier sm ${comp.tier}`}>{comp.tier}</span>
-                  <div className="hv-comp-meta">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <h2>{comp.name}</h2>
-                      {comp.trend === 'up' && <TrendingUp size={12} color="var(--ok)" aria-label="Rising" />}
-                      {comp.trend === 'down' && <TrendingDown size={12} color="var(--danger)" aria-label="Falling" />}
-                    </div>
-                    <div className="hv-tag-row">
-                      <span className="hv-tag">{comp.style}</span>
-                      <span className={`hv-tag mono ${comp.avgPlace <= 4.35 ? 'ok' : ''}`}>
-                        Avg {comp.avgPlace.toFixed(2)}
-                      </span>
-                      {rec.matchScore >= 52 && (
-                        <span className="hv-tag ok mono">{rec.matchScore}% Fit</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Middle: Compact Character Portraits Strip (No Extra Text Clutter) */}
-                <div className="hv-comp-units compact">
-                  {comp.units.map((uId) => {
-                    const champ = snapshot.champions[uId];
-                    if (!champ) return null;
-                    const is3Star = starSet.has(uId);
-                    return (
-                      <ChampIcon
-                        key={uId}
-                        champion={champ}
-                        size={34}
-                        stars={is3Star ? 3 : undefined}
-                        showStarPip={is3Star}
-                        owned={ownedSet.has(uId)}
-                        items={buildMap.get(uId)}
-                        allItems={snapshot.items}
-                      />
-                    );
-                  })}
-                </div>
-
-                {/* Actions: Pin + Details Dropdown */}
+            return (
+              <article key={comp.id} className="v6-comp-row">
                 <div
-                  className="hv-comp-actions"
-                  onClick={(e) => e.stopPropagation()}
+                  className="v6-row-splash"
+                  style={{ backgroundImage: `url('${getCompSplashUrl(comp, snapshot.champions)}')` }}
+                />
+
+                <button
+                  type="button"
+                  className="v6-comp-head"
+                  aria-expanded={isOpen}
+                  onClick={() => setExpandedId(isOpen ? null : comp.id)}
                 >
-                  <button
-                    type="button"
-                    className={`hv-btn hv-btn-xs ${isPinned ? 'hv-btn-primary' : ''}`}
-                    onClick={() => onPinComp(isPinned ? null : comp.id)}
-                    title={isPinned ? 'Unpin from Overlay' : 'Pin to Overlay'}
-                  >
-                    {isPinned ? <PinOff size={11} /> : <Pin size={11} />}
-                    {isPinned ? 'Pinned' : 'Pin'}
-                  </button>
-                  <button
-                    type="button"
-                    className="hv-btn hv-btn-xs"
-                    onClick={() => setExpandedId(isExpanded ? null : comp.id)}
-                    aria-label={isExpanded ? 'Hide comp details' : 'Show comp details'}
-                    aria-expanded={isExpanded}
-                  >
-                    <span>Details</span>
-                    {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Drop-Down Panel: Full Stats, 4x7 Hex Board, Carry BIS, Traits & Unlocks */}
-              {isExpanded && (
-                <div className="hv-comp-expand">
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <div className="hv-comp-dropdown-stats">
-                      <div className="hv-mini-stat">
-                        <span className="hv-stat-lbl">Avg Place</span>
-                        <span className={`hv-stat-val ${comp.avgPlace <= 4.35 ? 'good' : ''}`}>
-                          {comp.avgPlace.toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="hv-mini-stat">
-                        <span className="hv-stat-lbl">Top 4</span>
-                        <span className="hv-stat-val">{comp.top4Rate}%</span>
-                      </div>
-                      <div className="hv-mini-stat">
-                        <span className="hv-stat-lbl">Win Rate</span>
-                        <span className="hv-stat-val">{comp.winRate}%</span>
-                      </div>
-                      <div className="hv-mini-stat">
-                        <span className="hv-stat-lbl">Your Fit</span>
-                        <span className="hv-stat-val good">{rec.matchScore}%</span>
-                      </div>
-                    </div>
-
-                    <div className="hv-dock-head">
-                      <span className="hv-section-kicker">Optimal Positioning</span>
-                      <button
-                        type="button"
-                        className="hv-btn hv-btn-primary hv-btn-xs"
-                        onClick={() => onOpenInOverlay(comp.id)}
+                  <div className="v6-row" style={{ gap: 12, flexWrap: 'nowrap', minWidth: 0 }}>
+                    <span className={`v6-tier ${comp.tier as TierRank}`}>{comp.tier}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div
+                        className="v6-disp"
+                        style={{
+                          fontSize: 15.5,
+                          fontWeight: 700,
+                          color: '#fff',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
                       >
-                        Track in Overlay
-                      </button>
-                    </div>
-                    <HexBoard
-                      placements={comp.hexBoard}
-                      champions={snapshot.champions}
-                      items={snapshot.items}
-                      ownedChampionIds={ownedSet}
-                      large
-                    />
-                    <div className="hv-icon-wrap">
-                      {comp.coreTraits.map((ct) => {
-                        const tr = snapshot.traits[ct.traitId];
-                        if (!tr) return null;
-                        return (
-                          <span key={ct.traitId} className="hv-trait-chip active" title={tr.shortEffect}>
-                            <img src={tr.icon} alt="" />
-                            <span>{tr.name}</span>
-                            <span className="mono" style={{ color: 'var(--amethyst-300)' }}>{ct.count}</span>
+                        {comp.name}
+                      </div>
+                      <div className="v6-row" style={{ gap: 6, marginTop: 3, flexWrap: 'nowrap' }}>
+                        <span className="v6-eyebrow" style={{ color: '#cbd5e1', whiteSpace: 'nowrap', flex: 'none' }}>
+                          {comp.style}
+                        </span>
+                        {comp.coreTraits.slice(0, 2).map((t) => (
+                          <span
+                            key={t.traitId}
+                            style={{
+                              fontSize: 11,
+                              color: 'var(--v6-muted)',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {t.count} {snapshot.traits[t.traitId]?.name ?? ''}
                           </span>
-                        );
-                      })}
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  <div className="hv-builds-col">
-                    <span className="hv-section-kicker">Core Carry & Tank BIS</span>
-                    {comp.builds.map((b) => {
-                      const champ = snapshot.champions[b.championId];
-                      if (!champ) return null;
-                      return (
-                        <div key={b.championId} className="hv-build-card">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <ChampIcon
-                              champion={champ}
-                              size={36}
-                              stars={starSet.has(b.championId) ? 3 : 2}
-                              showStarPip={starSet.has(b.championId)}
-                            />
-                            <div>
-                              <div style={{ fontWeight: 700 }}>{champ.name}</div>
-                              <div className="mono" style={{ fontSize: 11, color: 'var(--ok)' }}>
-                                Avg {b.avgPlace.toFixed(2)}
-                              </div>
-                            </div>
-                          </div>
-                          <div style={{ display: 'flex', gap: 5 }}>
-                            {b.items.map((itemId, idx) => {
-                              const it = snapshot.items[itemId];
-                              return it ? <ItemIcon key={`${itemId}-${idx}`} item={it} size={30} /> : null;
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
+                  <div className="v6-roster-strip">{comp.units.map((u) => renderUnitTile(u, comp, false))}</div>
 
-                    {comp.unlocks.length > 0 && (
-                      <>
-                        <span className="hv-section-kicker" style={{ marginTop: 4 }}>
-                          <Lock size={11} /> Required Unlocks
-                        </span>
-                        {comp.unlocks.map((uId) => {
-                          const champ = snapshot.champions[uId];
-                          const rule = SET_19_UNLOCKS[uId];
-                          if (!champ || !rule) return null;
+                  <div className="v6-row" style={{ justifyContent: 'flex-end', gap: 18, flexWrap: 'nowrap' }}>
+                    <div style={{ textAlign: 'right' }}>
+                      <div className="v6-num" style={{ fontSize: 15, fontWeight: 700, color: '#34d399' }}>
+                        {comp.avgPlace.toFixed(2)}
+                      </div>
+                      <div className="v6-eyebrow" style={{ fontSize: 9.5 }}>
+                        Avg
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div className="v6-num" style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>
+                        {comp.top4Rate}%
+                      </div>
+                      <div className="v6-eyebrow" style={{ fontSize: 9.5 }}>
+                        Top 4
+                      </div>
+                    </div>
+                  </div>
+
+                  <ChevronDown
+                    size={16}
+                    style={{
+                      color: isOpen ? '#ffffff' : 'var(--v6-muted)',
+                      transform: isOpen ? 'rotate(180deg)' : 'none',
+                      transition: 'transform 150ms ease',
+                      justifySelf: 'end',
+                    }}
+                  />
+                </button>
+
+                {isOpen && (
+                  <div className="v6-drawer">
+                    <div>
+                      <div className="v6-eyebrow" style={{ marginBottom: 10 }}>
+                        Positioning (4 × 7)
+                      </div>
+                      {renderFramelessHex(comp)}
+                    </div>
+
+                    <div>
+                      <div className="v6-eyebrow" style={{ marginBottom: 10 }}>
+                        Carry Item Recipes
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        {comp.builds.slice(0, 3).map((b) => {
+                          const ch = snapshot.champions[b.championId];
+                          if (!ch) return null;
                           return (
-                            <div key={uId} className="hv-unlock-row">
-                              <ChampIcon champion={champ} size={26} />
-                              <div style={{ flex: 1 }}>
-                                <strong>{champ.name}</strong>
-                                <span style={{ color: 'var(--text-muted)', marginLeft: 6 }}>
-                                  {rule.shortRule}
-                                </span>
+                            <div
+                              key={b.championId}
+                              style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 6,
+                                paddingBottom: 10,
+                                borderBottom: '1px solid var(--v6-line-soft)',
+                              }}
+                            >
+                              <div className="v6-row" style={{ gap: 7 }}>
+                                <img src={ch.icon} alt={ch.name} style={{ width: 22, height: 22, borderRadius: 5 }} />
+                                <span style={{ fontSize: 12.5, fontWeight: 700 }}>{ch.name}</span>
                               </div>
-                              {rule.minLevel > 1 && (
-                                <span className="hv-tag mono">Lvl {rule.minLevel}+</span>
-                              )}
+                              <div className="v6-row" style={{ gap: 6 }}>
+                                {b.items.slice(0, 3).map((itId, idx) => {
+                                  const it = snapshot.items[itId];
+                                  if (!it) return null;
+                                  const rec = it.recipe;
+                                  return (
+                                    <span key={`${itId}-${idx}`} className="v6-recipe-inline" title={it.name}>
+                                      <img className="main" src={it.icon} alt={it.name} />
+                                      {rec && rec.length === 2 && (
+                                        <>
+                                          <span style={{ fontSize: 10, color: 'var(--v6-muted)' }}>=</span>
+                                          <img className="sub" src={snapshot.items[rec[0]]?.icon} alt="" />
+                                          <span style={{ fontSize: 10, color: 'var(--v6-muted)' }}>+</span>
+                                          <img className="sub" src={snapshot.items[rec[1]]?.icon} alt="" />
+                                        </>
+                                      )}
+                                    </span>
+                                  );
+                                })}
+                              </div>
                             </div>
                           );
                         })}
-                      </>
-                    )}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
+                      <div>
+                        <div className="v6-eyebrow" style={{ marginBottom: 10 }}>
+                          Early Opener (Stage 2–3)
+                        </div>
+                        <div className="v6-row" style={{ gap: 8, marginBottom: 14 }}>
+                          {opener.map((u) => {
+                            const ch = snapshot.champions[u];
+                            if (!ch) return null;
+                            const cost = ch.cost === 7 ? 7 : Math.min(5, Math.max(1, ch.cost));
+                            return (
+                              <div key={u} className="v6-unit">
+                                <div className={`v6-unit-frame sm v6-cost-${cost}`}>
+                                  <img src={ch.icon} alt={ch.name} loading="lazy" />
+                                </div>
+                                <span className="v6-unit-name">{ch.name}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div className="v6-eyebrow" style={{ marginBottom: 8 }}>
+                          Top S-Tier Augments
+                        </div>
+                        <div className="v6-row" style={{ gap: 8 }}>
+                          {sAugments.map((a) => (
+                            <span key={a.id} className="v6-row" style={{ gap: 6, fontSize: 11.5, color: '#e2e8f0' }}>
+                              <img src={a.icon} alt="" style={{ width: 22, height: 22, borderRadius: 5, background: '#090b12' }} />
+                              <span>{a.name}</span>
+                            </span>
+                          ))}
+                        </div>
+
+                        {unlockCount > 0 && (
+                          <div className="v6-row" style={{ gap: 5, marginTop: 10, fontSize: 11.5, color: '#fbbf24' }}>
+                            <Lock size={12} />
+                            <span>Uses {unlockCount} Set 19 Unlockable unit</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="v6-row" style={{ gap: 8 }}>
+                        <button
+                          type="button"
+                          className="v6-btn v6-btn-primary"
+                          style={{ flex: 1 }}
+                          onClick={() => {
+                            onPinComp(comp.id);
+                            onOpenInOverlay(comp.id);
+                          }}
+                        >
+                          {isPinned ? 'Open Pinned in Live Match →' : 'Pin to Live Match →'}
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
+                )}
+              </article>
+            );
+          })
+        )}
+      </section>
     </div>
   );
 }
