@@ -1251,12 +1251,38 @@ body:not(.electron-overlay) {
   }
 
   .v6-topbar {
-    padding: 0 12px;
+    padding: 0 10px;
     height: 52px;
+    gap: 6px;
   }
 
-  .v6-topbar .v6-nav-links {
+  .v6-topbar .v6-nav-links,
+  .v6-hide-mobile {
     display: none;
+  }
+
+  .v6-actions {
+    gap: 5px;
+  }
+
+  .v6-actions .v6-btn {
+    padding: 6px 9px;
+    font-size: 11.5px;
+  }
+
+  .v6-unit-frame {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+  }
+
+  .v6-unit-name {
+    max-width: 48px;
+    font-size: 10px;
+  }
+
+  .v6-roster-strip {
+    gap: 5px;
   }
 
   .v6-hero,
@@ -1322,3 +1348,71 @@ body:not(.electron-overlay) {
     padding-bottom: 76px;
   }
 }
+
+/* ── Floating Click-to-Inspect Drawer (Items & Augments) ── */
+.v6-inspector {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(1040px, calc(100vw - 28px));
+  z-index: 70;
+  border-radius: 14px;
+  border: 1px solid var(--v6-line);
+  background: rgba(11, 9, 22, 0.96);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.72);
+  padding: 16px 20px 18px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+[data-design='blitz'] .v6-inspector {
+  background: rgba(13, 17, 26, 0.97);
+}
+
+[data-design='metatft'] .v6-inspector {
+  background: rgba(12, 17, 24, 0.97);
+}
+
+.v6-inspector-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 22px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--v6-line-soft);
+}
+
+.v6-stage-chip {
+  font-family: var(--v6-font-num);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--v6-line);
+  color: var(--v6-muted);
+}
+
+.v6-stage-chip.hot {
+  border-color: var(--v6-accent);
+  background: var(--v6-accent-bg);
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .v6-inspector-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .v6-inspector {
+    bottom: 66px;
+    width: calc(100vw - 16px);
+    padding: 14px 14px 16px;
+    max-height: 62vh;
+  }
+}
+

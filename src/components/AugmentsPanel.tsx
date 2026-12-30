@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react';
-import { Search, ShieldCheck } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import { Search, ShieldCheck, X } from 'lucide-react';
 import type { Augment, SetSnapshot, TierRank } from '../types/tft';
 import {
   findCompsForAugment,
+  getAugmentCoaching,
   getCompSplashUrl,
   inferAugmentRarity,
   type AugmentRarity,
@@ -16,6 +17,7 @@ interface AugmentsPanelProps {
 const STYLES: ('ALL' | Augment['styleTag'])[] = ['ALL', 'Combat', 'Econ', 'Item', 'Trait', 'Hero'];
 const RARITIES: ('ALL' | AugmentRarity)[] = ['ALL', 'Prismatic', 'Gold', 'Silver'];
 const TIER_ORDER: TierRank[] = ['S', 'A', 'B', 'C', 'D'];
+const ALL_STAGES: ('2-1' | '3-2' | '4-2')[] = ['2-1', '3-2', '4-2'];
 const AUGMENT_FALLBACK_ICON =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='7' fill='%2312101e'/%3E%3Cpolygon points='18,6 28,12 28,24 18,30 8,24 8,12' fill='none' stroke='%23a78bfa' stroke-width='2'/%3E%3Ccircle cx='18' cy='18' r='3' fill='%23a78bfa'/%3E%3C/svg%3E";
 
@@ -25,6 +27,7 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
   const [tierFilter, setTierFilter] = useState<'ALL' | TierRank>('ALL');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>(snapshot.augments[0]?.id ?? '');
+  const [inspectorOpen, setInspectorOpen] = useState(false);
 
   const enrichedAugs = useMemo(
     () =>
@@ -45,10 +48,29 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
     [selectedEntry, snapshot]
   );
 
+  const selectedCoaching = useMemo(
+    () => (selectedEntry ? getAugmentCoaching(selectedEntry.aug, snapshot) : null),
+    [selectedEntry, snapshot]
+  );
+
   const heroSplash = useMemo(() => {
     const leadComp = matchedComps[0] ?? snapshot.comps[0];
     return leadComp ? getCompSplashUrl(leadComp, snapshot.champions) : '';
   }, [matchedComps, snapshot.comps, snapshot.champions]);
+
+  const selectAugment = (id: string) => {
+    setSelectedId(id);
+    setInspectorOpen(true);
+  };
+
+  useEffect(() => {
+    if (!inspectorOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setInspectorOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [inspectorOpen]);
 
   const grouped = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -75,13 +97,13 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
   return (
     <div>
       {/* Unboxed Splash-Lit Augment Spotlight Hero */}
-      {selectedEntry && (
-        <section className="v6-hero" style={{ minHeight: 162 }} aria-label="Selected augment spotlight">
+      {selectedEntry && selectedCoaching && (
+        <section className="v6-hero" style={{ minHeight: 172 }} aria-label="Selected augment spotlight">
           {heroSplash && <div className="v6-hero-bg" style={{ backgroundImage: `url('${heroSplash}')` }} />}
           <div className="v6-hero-scrim" />
 
           <div className="v6-hero-fg v6-between" style={{ alignItems: 'center', gap: 20 }}>
-            <div className="v6-row" style={{ gap: 16, alignItems: 'center' }}>
+            <div className="v6-row" style={{ gap: 16, alignItems: 'flex-start', flex: 1, minWidth: 260 }}>
               <img
                 src={selectedEntry.aug.icon}
                 alt={selectedEntry.aug.name}
@@ -98,7 +120,7 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
                   flex: 'none',
                 }}
               />
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <div className="v6-row" style={{ gap: 10, marginBottom: 4 }}>
                   <span className={`v6-tier sm ${selectedEntry.aug.tier}`}>{selectedEntry.aug.tier}</span>
                   <span className="v6-row" style={{ gap: 5 }}>
@@ -108,6 +130,16 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
                     </span>
                   </span>
                   <span className="v6-eyebrow">· {selectedEntry.aug.styleTag}</span>
+                  <span className="v6-row" style={{ gap: 4 }}>
+                    {ALL_STAGES.map((st) => (
+                      <span
+                        key={st}
+                        className={`v6-stage-chip ${selectedCoaching.bestStages.includes(st) ? 'hot' : ''}`}
+                      >
+                        {st}
+                      </span>
+                    ))}
+                  </span>
                   <span
                     className="v6-eyebrow"
                     style={{ color: '#34d399', display: 'inline-flex', alignItems: 'center', gap: 4 }}
@@ -119,6 +151,10 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
                 <h1 className="v6-hero-title" style={{ fontSize: 28 }}>
                   {selectedEntry.aug.name}
                 </h1>
+                <div style={{ fontSize: 12.5, color: '#cbd5e1', marginTop: 6, maxWidth: 560, lineHeight: 1.45 }}>
+                  <strong style={{ color: '#34d399' }}>Pick when: </strong>
+                  {selectedCoaching.pickWhen[0]}
+                </div>
               </div>
             </div>
 
@@ -233,8 +269,8 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
             </button>
           ))}
         </div>
-        <span className="v6-eyebrow" style={{ opacity: 0.75 }}>
-          Qualitative Tiers · Patch {snapshot.patch}
+        <span className="v6-eyebrow" style={{ opacity: 0.78 }}>
+          Tap any augment to see when to pick · Patch {snapshot.patch}
         </span>
       </div>
 
@@ -278,7 +314,7 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
                         key={aug.id}
                         type="button"
                         className={`v6-shelf-item ${isSel ? 'selected' : ''}`}
-                        onClick={() => setSelectedId(aug.id)}
+                        onClick={() => selectAugment(aug.id)}
                       >
                         <img
                           src={aug.icon}
@@ -321,6 +357,104 @@ export function AugmentsPanel({ snapshot, onOpenComp }: AugmentsPanelProps) {
           })
         )}
       </div>
+
+      {/* Floating Click-to-Inspect Augment Decision Drawer */}
+      {inspectorOpen && selectedEntry && selectedCoaching && (
+        <aside className="v6-inspector" role="dialog" aria-label={`${selectedEntry.aug.name} pick guide`}>
+          <div className="v6-between">
+            <div className="v6-row" style={{ gap: 12 }}>
+              <img
+                src={selectedEntry.aug.icon}
+                alt={selectedEntry.aug.name}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = AUGMENT_FALLBACK_ICON;
+                }}
+                style={{ width: 42, height: 42, borderRadius: 8, border: '1.5px solid var(--v6-accent)', background: '#090b12' }}
+              />
+              <div>
+                <div className="v6-row" style={{ gap: 8 }}>
+                  <span className={`v6-tier sm ${selectedEntry.aug.tier}`}>{selectedEntry.aug.tier}</span>
+                  <strong className="v6-disp" style={{ fontSize: 18, color: '#fff' }}>
+                    {selectedEntry.aug.name}
+                  </strong>
+                  <span className="v6-row" style={{ gap: 5 }}>
+                    <span className={`v6-rarity-dot ${selectedEntry.rarity}`} />
+                    <span className="v6-eyebrow" style={{ color: '#e2e8f0' }}>
+                      {selectedEntry.rarity} · {selectedEntry.aug.styleTag}
+                    </span>
+                  </span>
+                </div>
+                <div className="v6-row" style={{ gap: 6, marginTop: 4 }}>
+                  <span className="v6-eyebrow">Best Stage:</span>
+                  {ALL_STAGES.map((st) => (
+                    <span
+                      key={st}
+                      className={`v6-stage-chip ${selectedCoaching.bestStages.includes(st) ? 'hot' : ''}`}
+                    >
+                      {st}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="v6-icon-btn"
+              onClick={() => setInspectorOpen(false)}
+              aria-label="Close augment inspector"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className="v6-inspector-grid">
+            {/* Col 1: When to Pick */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="v6-eyebrow">When to Choose This Augment</div>
+              {selectedCoaching.pickWhen.map((line, i) => (
+                <div key={i} className="v6-coach-line">
+                  {line}
+                </div>
+              ))}
+            </div>
+
+            {/* Col 2: When to Skip */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="v6-eyebrow">When to Skip</div>
+              <div className="v6-coach-line fix">{selectedCoaching.skipIf}</div>
+            </div>
+
+            {/* Col 3: Best Synergy Comps */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="v6-eyebrow">Best Comps With This Augment</div>
+              {matchedComps.map((c) => {
+                const carry = snapshot.champions[c.builds[0]?.championId ?? c.units[0]];
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="v6-hairline-row"
+                    style={{ padding: '7px 6px' }}
+                    onClick={() => {
+                      setInspectorOpen(false);
+                      onOpenComp?.(c.id);
+                    }}
+                  >
+                    <div className="v6-row" style={{ gap: 8, flexWrap: 'nowrap' }}>
+                      {carry && <img src={carry.icon} alt="" style={{ width: 24, height: 24, borderRadius: 6 }} />}
+                      <span style={{ fontSize: 12.5, fontWeight: 600, color: '#fff' }}>{c.name}</span>
+                    </div>
+                    <span className="v6-num" style={{ fontSize: 11.5, color: '#34d399', fontWeight: 700 }}>
+                      {c.avgPlace.toFixed(2)} →
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+      )}
     </div>
   );
 }

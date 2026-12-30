@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hexveil-v2';
+const CACHE_NAME = 'hexveil-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

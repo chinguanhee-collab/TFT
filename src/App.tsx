@@ -147,6 +147,11 @@ export default function App() {
     [design]
   );
 
+  // Reset scroll position when switching primary pages so new page Hero is immediately visible
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [tab]);
+
   // Sync design preset to document root (so body & top-layer <dialog> inherit theme) + localStorage
   useEffect(() => {
     document.documentElement.dataset.design = design;
@@ -627,7 +632,7 @@ export default function App() {
             <div className="v6-actions">
               <button
                 type="button"
-                className="v6-btn"
+                className="v6-btn v6-hide-mobile"
                 onClick={() => setTab(tab === 'unlocks' ? 'comps' : 'unlocks')}
                 aria-pressed={tab === 'unlocks'}
                 title="Set 19 Unlockable Champions"
@@ -722,7 +727,7 @@ export default function App() {
 
               <button
                 type="button"
-                className="v6-icon-btn"
+                className="v6-icon-btn v6-hide-mobile"
                 onClick={() => setSourcesOpen(true)}
                 title={`Data Sources (${syncLabel})`}
                 aria-label={`Data Sources: ${syncLabel}`}

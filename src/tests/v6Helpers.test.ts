@@ -67,4 +67,19 @@ describe('V6 All-Item Tier List & Augment Tier List helpers', () => {
     expect(vayneComp).toBeDefined();
     expect(getCompSplashUrl(vayneComp!, snapshot.champions)).toContain('Vayne_0.jpg');
   });
+
+  it('provides concrete slam advice, paired items, and augment pick conditions', async () => {
+    const { getItemCoaching, getAugmentCoaching } = await import('../utils/v6Helpers');
+    const edge = snapshot.items['DA_EdgeOfNight'];
+    const itemCoach = getItemCoaching(edge, snapshot);
+    expect(itemCoach.whenToSlam.length).toBeGreaterThan(15);
+    expect(itemCoach.pairedItems.length).toBeGreaterThan(0);
+
+    for (const aug of snapshot.augments.slice(0, 40)) {
+      const augCoach = getAugmentCoaching(aug, snapshot);
+      expect(augCoach.bestStages.length).toBeGreaterThan(0);
+      expect(augCoach.pickWhen.length).toBeGreaterThan(0);
+      expect(augCoach.skipIf.length).toBeGreaterThan(10);
+    }
+  });
 });

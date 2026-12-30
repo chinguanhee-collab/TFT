@@ -319,3 +319,370 @@ export function findCompsForAugment(aug: Augment, snapshot: SetSnapshot): MetaCo
   }
   return matched.slice(0, 3);
 }
+
+export interface ItemCoaching {
+  roleFit: string;
+  whenToSlam: string;
+  pairedItems: TftItem[];
+}
+
+const SPECIFIC_ITEM_SLAM: Record<string, { roleFit: string; whenToSlam: string }> = {
+  DA_EdgeOfNight: {
+    roleFit: 'Melee AD / Assassin Carry',
+    whenToSlam: 'Slam Stage 2–3 on melee carries to drop enemy aggro at 60% HP and survive burst.',
+  },
+  DA_HandOfJustice: {
+    roleFit: 'Flex Melee / AP / AD Carry',
+    whenToSlam: 'Flexible early slam when holding Tear + Glove; fits Qiyana, Viego, Kayle, and flex carries.',
+  },
+  DA_GuinsoosRageblade: {
+    roleFit: 'Attack Speed Ranged Carry',
+    whenToSlam: 'Slam immediately on Stage 2-1 with an AS holder (Draven, Ashe, Kayle, Vayne) to streak.',
+  },
+  DA_NashorsTooth: {
+    roleFit: 'Fast-Cast AP Carry',
+    whenToSlam: 'Best on low-mana AP casters (Evelynn, Ahri, Malzahar) to cycle casts quickly.',
+  },
+  DA_RabadonsDeathcap: {
+    roleFit: 'Burst AP Carry',
+    whenToSlam: 'Slam with double Rod on AP carries once you have a mana or attack-speed item.',
+  },
+  DA_JeweledGauntlet: {
+    roleFit: 'Spell Crit AP Carry',
+    whenToSlam: 'Strong on burst AP carries (Ahri, Aurora, Evelynn); pairs best with mana generation.',
+  },
+  DA_SpearOfShojin: {
+    roleFit: 'High-Mana Caster',
+    whenToSlam: 'Slam Stage 2-1 on backline AP casters with 60+ max mana to guarantee fast first casts.',
+  },
+  DA_InfinityEdge: {
+    roleFit: 'AD Spell / Crit Carry',
+    whenToSlam: 'Core on physical casters (Draven, Graves, Vayne, Xayah); slam early to preserve HP.',
+  },
+  DA_LastWhisper: {
+    roleFit: 'AD Carry / Sunder Utility',
+    whenToSlam: 'Mandatory armor shred for AD comps unless running Evenshroud on frontline.',
+  },
+  DA_GiantSlayer: {
+    roleFit: 'Anti-Tank Carry',
+    whenToSlam: 'Slam Stage 3–4 when the lobby is heavy on 3★ reroll tanks or Juggernauts.',
+  },
+  DA_Bloodthirster: {
+    roleFit: 'Melee Fighter / Bruiser',
+    whenToSlam: 'Core sustain + shield for melee carries (Mordekaiser, Jax, Viego, Qiyana).',
+  },
+  DA_SteraksGage: {
+    roleFit: 'Melee Bruiser / Fighter',
+    whenToSlam: 'Great tempo slam on frontline AD fighters; scales strongly with high base HP.',
+  },
+  DA_TitansResolve: {
+    roleFit: 'Melee Scaling Fighter',
+    whenToSlam: 'Slam early on melee brawlers who stay in combat long enough to stack 25 resists & AD/AP.',
+  },
+  DA_SunfireCape: {
+    roleFit: 'Main Frontline Tank',
+    whenToSlam: 'Top Stage 2-1 winstreak slam — gives burn + anti-heal all game on any frontline tank.',
+  },
+  DA_Evenshroud: {
+    roleFit: 'AD Comp Frontline Tank',
+    whenToSlam: 'Slam in AD comps (Qiyana, Draven, Ashe, Vayne) so carries skip Last Whisper for more damage.',
+  },
+  DA_IonicSpark: {
+    roleFit: 'AP Comp Frontline Tank',
+    whenToSlam: 'Mandatory MR shred in AP comps (Evelynn, Ahri, Malzahar); place opposite enemy casters.',
+  },
+  DA_WarmogsArmor: {
+    roleFit: 'Main Tank',
+    whenToSlam: 'Pure early HP tempo slam; pairs strongest with resistance items (Gargoyle, Bramble, D-Claw).',
+  },
+  DA_GargoyleStoneplate: {
+    roleFit: 'Solo Frontline Tank',
+    whenToSlam: 'Best when solo-frontlining one super-tank in row 1 center to soak all enemy aggro.',
+  },
+  DA_BrambleVest: {
+    roleFit: 'Anti-AD / Crit Tank',
+    whenToSlam: 'Slam when lobby has multiple AD/Crit carries (Draven, Qiyana, Vayne, Graves).',
+  },
+  DA_DragonsClaw: {
+    roleFit: 'Anti-AP Tank',
+    whenToSlam: 'Slam when facing heavy AP lobbies (Ahri, Malzahar, Evelynn, Mordekaiser).',
+  },
+  DA_SteadfastHeart: {
+    roleFit: 'Generalist Frontline Tank',
+    whenToSlam: 'Kills an awkward Glove on your main tank with reliable flat damage reduction.',
+  },
+  DA_ProtectorsVow: {
+    roleFit: 'CC / Utility Frontline Tank',
+    whenToSlam: 'Put on frontline tanks with high-impact casts (Gragas, Braum, Thresh, Zac) to cast first.',
+  },
+  DA_AdaptiveHelm: {
+    roleFit: 'Flex Tank or Backline Caster',
+    whenToSlam: 'Ultra-flexible Stage 2 slam — grants Armor/MR in front two rows or Mana/AP in back two rows.',
+  },
+  DA_RedBuff: {
+    roleFit: 'AoE / Fast-Attack Carry',
+    whenToSlam: 'Slam with double Bow for teamwide burn + anti-heal on multi-target ranged carries.',
+  },
+  DA_Morellonomicon: {
+    roleFit: 'AoE AP Caster',
+    whenToSlam: 'Slam on wide AoE spellcasters to apply anti-heal across the entire enemy board.',
+  },
+  DA_Quicksilver: {
+    roleFit: 'Melee / Frontline Carry',
+    whenToSlam: 'Pick up Stage 4+ when enemy frontline CC (Thresh, Zac, Gragas) stops your carry from casting.',
+  },
+  DA_ThiefsGloves: {
+    roleFit: 'Secondary Carry / Tank',
+    whenToSlam: 'Slam double Glove immediately on your best un-itemized 2★ unit for instant Stage 2–3 tempo.',
+  },
+  DA_VoidStaff: {
+    roleFit: 'AP Shred Carry',
+    whenToSlam: 'Great MR shred on ranged AP units when your frontline cannot hold Ionic Spark.',
+  },
+  DA_StrikersFlail: {
+    roleFit: 'Crit / Shield-Breaker Carry',
+    whenToSlam: 'Flexible damage amp item — shines against Bodyguard/shield-heavy frontlines.',
+  },
+  DA_Crownguard: {
+    roleFit: 'AP Bruiser / Tank',
+    whenToSlam: 'Strong on AP frontline (Mordekaiser, Gragas, Swain, Zac) for opening shield + scaling AP.',
+  },
+  DA_ArchangelsStaff: {
+    roleFit: 'Stall / Scaling AP Carry',
+    whenToSlam: 'Best behind a beefy frontline so fights last 15+ seconds and AP ramps out of control.',
+  },
+  DA_HextechGunblade: {
+    roleFit: 'Backline Caster + Frontline Heal',
+    whenToSlam: 'Slam when you have a solo mega-tank — heals your tank while your carry deals damage.',
+  },
+};
+
+export function getItemCoaching(item: TftItem, snapshot: SetSnapshot): ItemCoaching {
+  const baseId = item.category === 'radiant' ? (getBaseIdForRadiant(item, snapshot.items) ?? item.id) : item.id;
+  const known = SPECIFIC_ITEM_SLAM[baseId];
+
+  // Collect most frequently paired items from Set 19 carry builds
+  const pairCounts = new Map<string, number>();
+  for (const comp of snapshot.comps) {
+    for (const b of comp.builds) {
+      if (b.items.includes(baseId) || b.items.includes(item.id)) {
+        for (const otherId of b.items) {
+          if (otherId === baseId || otherId === item.id) continue;
+          if (!snapshot.items[otherId]) continue;
+          pairCounts.set(otherId, (pairCounts.get(otherId) ?? 0) + 1);
+        }
+      }
+    }
+  }
+  const pairedItems = Array.from(pairCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([id]) => snapshot.items[id])
+    .filter(Boolean);
+
+  if (known) {
+    return {
+      roleFit: item.category === 'radiant' ? `Radiant · ${known.roleFit}` : known.roleFit,
+      whenToSlam:
+        item.category === 'radiant'
+          ? `Upgraded Radiant power spike — put on your primary carry/tank. ${known.whenToSlam}`
+          : known.whenToSlam,
+      pairedItems,
+    };
+  }
+
+  if (item.category === 'emblem') {
+    const trait = item.name.replace(/\s*Emblem$/i, '').trim();
+    return {
+      roleFit: `${trait} Vertical / Flex`,
+      whenToSlam: `Put on a strong secondary unit to unlock ${trait} breakpoint a full level early or drop a weak trait-bot.`,
+      pairedItems,
+    };
+  }
+
+  if (item.category === 'artifact') {
+    const stat = getEnrichedItemStat(item, snapshot.items).toLowerCase();
+    const isTank = /armor|mr|tank|shield|hp|chill|taunt/.test(stat);
+    const isAp = /ap|mana|magic|cast|stasis/.test(stat);
+    return {
+      roleFit: isTank ? 'Artifact Frontline Tank' : isAp ? 'Artifact AP Carry' : 'Artifact AD / AS Carry',
+      whenToSlam: isTank
+        ? 'Equip on your highest-HP main tank to multiply frontline stall time.'
+        : isAp
+          ? 'Equip on your main AP caster; build mana or crit items alongside it.'
+          : 'Equip on your primary AD/attack-speed carry as a centerpiece item.',
+      pairedItems,
+    };
+  }
+
+  if (item.category === 'tactician') {
+    return {
+      roleFit: 'Team Size Cap (+1 Unit)',
+      whenToSlam: 'Keep on bench or any unit — instantly adds +1 board slot to splash a 5-cost or unlock a vertical trait.',
+      pairedItems,
+    };
+  }
+
+  return {
+    roleFit: item.roleTag ? `${item.roleTag} Utility` : 'Support / Aura Unit',
+    whenToSlam: 'Place on a secondary utility unit positioned next to your primary carries or frontline tanks.',
+    pairedItems,
+  };
+}
+
+export interface AugmentCoaching {
+  bestStages: ('2-1' | '3-2' | '4-2')[];
+  pickWhen: string[];
+  skipIf: string;
+}
+
+export function getAugmentCoaching(aug: Augment, snapshot: SetSnapshot): AugmentCoaching {
+  const n = aug.name.toLowerCase();
+  const id = aug.id.toLowerCase();
+  const hay = `${n} ${id}`;
+  const rarity = inferAugmentRarity(aug);
+
+  // Specific iconic high-tier Set 19 augments
+  if (hay.includes('allthatshimmers') || n.includes('all that shimmers')) {
+    return {
+      bestStages: ['2-1', '3-2'],
+      pickWhen: [
+        'You have a strong early carry/tank to print gold every fight with Shimmerscale items.',
+        'You want to tempo Fast 8/9 while keeping combat strength on board.',
+      ],
+      skipIf: 'You are on Stage 4-2 at low HP and need instant endgame combat power.',
+    };
+  }
+  if (n.includes('calculated loss')) {
+    return {
+      bestStages: ['2-1'],
+      pickWhen: [
+        'Your Stage 2 opener is weak with zero 2★ upgrades — turns a 5-loss streak into 50g + free shops.',
+        'Planning a Level 6/7 reroll line or Fast 8 rolldown at 4-1.',
+      ],
+      skipIf: 'You already hit upgraded 2★ units and can winstreak Stage 2.',
+    };
+  }
+  if (n.includes('prismatic ticket')) {
+    return {
+      bestStages: ['2-1', '3-2'],
+      pickWhen: [
+        'Playing any 1/2/3-cost reroll line (Renegade Qiyana, Trickshot Draven, Juggernaut Ashe, Bodyguard Jax).',
+        'Uncontested on your carry so extra free refreshes rapidly lock 3★.',
+      ],
+      skipIf: 'Committed to a Fast 9 legendary soup board that rarely rolls before Level 9.',
+    };
+  }
+  if (n.includes('epic rolldown') || n.includes('high rolling') || n.includes('trade sector')) {
+    return {
+      bestStages: ['2-1', '3-2'],
+      pickWhen: [
+        'Holding multiple core pairs on bench and aiming to hit 2★/3★ upgrades ahead of the lobby.',
+        'Playing Level 6 or Level 7 slow-roll comps.',
+      ],
+      skipIf: 'Your board is already upgraded and you need pure combat stats for late-game fights.',
+    };
+  }
+  if (n.includes('hold the line') || n.includes('twin guardians') || n.includes('promised protection')) {
+    return {
+      bestStages: ['3-2', '4-2'],
+      pickWhen: [
+        'Running a sturdy frontline (Juggernaut, Bodyguard, or 4+ front-row units) that protects backline carries.',
+        'You already have econ/items covered and need raw fight-winning combat stats.',
+      ],
+      skipIf: 'Your frontline is thin (1–2 tanks) and melts before the buff triggers.',
+    };
+  }
+  if (n.includes('patience is a virtue')) {
+    return {
+      bestStages: ['2-1'],
+      pickWhen: [
+        'You plan to hold gold without pressing D through Stage 2–3 to snowball free rerolls every round.',
+        'Playing disciplined Fast 8 or slow-roll boards.',
+      ],
+      skipIf: 'You are bleeding HP and must roll immediately to stabilize.',
+    };
+  }
+  if (n.includes('trait tree')) {
+    return {
+      bestStages: ['2-1', '3-2'],
+      pickWhen: [
+        'Open to flexing your board around the random emblems you hit for an early prismatic/vertical trait.',
+        'You know multiple Set 19 lines and can pivot cleanly at 3-2.',
+      ],
+      skipIf: 'Already hard-locked into a rigid reroll comp that cannot use extra emblems.',
+    };
+  }
+  if (n.includes('blind box') || n.includes('big grab bag') || n.includes('buried treasures')) {
+    return {
+      bestStages: ['2-1', '3-2'],
+      pickWhen: [
+        'You have a low-item opener or a multi-carry comp that wants 6+ completed items.',
+        'Comfortable slamming flexible tempo items to protect HP early.',
+      ],
+      skipIf: 'Already holding 8+ components with zero combat augments yet.',
+    };
+  }
+
+  // Direct trait-linked augments (Circlet / Crown / Crest / Set 19 Trait Augments)
+  const matchedTrait = Object.values(snapshot.traits).find(
+    (tr) => tr.name.length >= 4 && hay.includes(tr.name.toLowerCase())
+  );
+  if (matchedTrait || aug.styleTag === 'Trait') {
+    const tName = matchedTrait?.name ?? 'this trait';
+    return {
+      bestStages: ['2-1', '3-2'],
+      pickWhen: [
+        `You already hold 2+ ${tName} units or matching carry items to hit the next vertical breakpoint early.`,
+        `Uncontested in the lobby so you can cap around ${tName} cleanly.`,
+      ],
+      skipIf: `Two or more players are already contesting ${tName} or you have zero matching units.`,
+    };
+  }
+
+  if (aug.styleTag === 'Econ') {
+    return {
+      bestStages: ['2-1', '3-2'],
+      pickWhen: [
+        'Picked early (2-1) to hit 50g interest fast and push Level 8/9 ahead of the lobby.',
+        'Your comp relies on 4-cost / 5-cost carries (Fast 8 / Fast 9 lines).',
+      ],
+      skipIf: 'You already took an Econ augment — double Econ leaves your board too weak in Stage 4+ fights.',
+    };
+  }
+
+  if (aug.styleTag === 'Item') {
+    return {
+      bestStages: ['2-1', '3-2'],
+      pickWhen: [
+        'Your opener is short on components or your comp scales with 2+ fully itemized carries and a main tank.',
+        'Need specific BiS components to unlock your carry power spike.',
+      ],
+      skipIf: 'It is Stage 4-2 and you already have full items on carry + tank — take Combat instead.',
+    };
+  }
+
+  if (aug.styleTag === 'Hero') {
+    return {
+      bestStages: ['2-1', '3-2'],
+      pickWhen: [
+        'You already hold 2+ copies of the featured champion with matching carry items on bench.',
+        'Ready to slow-roll at Level 5/6 for a guaranteed 3★ carry spike.',
+      ],
+      skipIf: 'Zero copies in shop/bench or another player already took a contesting reroll opener.',
+    };
+  }
+
+  // Combat default (tailored by rarity)
+  return {
+    bestStages: rarity === 'Prismatic' ? ['3-2', '4-2'] : ['3-2', '4-2'],
+    pickWhen: [
+      'Always reliable on 3-2 or 4-2 once your Econ/Items are set — directly wins close late-game fights.',
+      rarity === 'Prismatic'
+        ? 'High-cap Prismatic combat spike that scales your whole board into Top 2.'
+        : 'Flexible teamwide combat value that keeps your winstreak alive without locking you into one comp.',
+    ],
+    skipIf: 'You are broke at Stage 2-1 with an unplayable opener and desperately need Econ or Items first.',
+  };
+}
+

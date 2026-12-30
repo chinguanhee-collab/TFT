@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Search, Sparkles, Grid, List, Layers } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import { Search, Sparkles, Grid, List, Layers, X } from 'lucide-react';
 import type { LiveGameState, SetSnapshot, TftItem, TierRank } from '../types/tft';
 import { BASE_COMPONENTS, COMPONENT_SHORT } from '../data/set19-rules';
 import { getCraftableFromComponents } from '../engine/itemSolver';
@@ -8,6 +8,7 @@ import {
   findHoldersAndCompsForItem,
   getCompSplashUrl,
   getEnrichedItemStat,
+  getItemCoaching,
   getNormalizedItemCategory,
   isRankedEquipItem,
   type ItemTierCategory,
@@ -47,6 +48,7 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
   const [sideTab, setSideTab] = useState<'slotA' | 'slotB' | 'topS'>('slotA');
   const [swapSlot, setSwapSlot] = useState<'A' | 'B' | null>(null);
   const [hoveredCell, setHoveredCell] = useState<{ r: number; c: number } | null>(null);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
 
   const tierMap = useMemo(() => computeItemTierMap(snapshot.items), [snapshot.items]);
 
@@ -93,9 +95,27 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
   const [selectedItemId, setSelectedItemId] = useState<string>(defaultItemId);
   const selectedItem = snapshot.items[selectedItemId] ?? rankedItems[0];
 
+  const selectItem = (id: string) => {
+    setSelectedItemId(id);
+    setInspectorOpen(true);
+  };
+
+  useEffect(() => {
+    if (!inspectorOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setInspectorOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [inspectorOpen]);
+
   const selectedTier: TierRank = selectedItem ? (tierMap[selectedItem.id] ?? 'B') : 'S';
   const selectedInfo = useMemo(
     () => (selectedItem ? findHoldersAndCompsForItem(selectedItem, snapshot) : { holders: [], comps: [] }),
+    [selectedItem, snapshot]
+  );
+  const selectedCoaching = useMemo(
+    () => (selectedItem ? getItemCoaching(selectedItem, snapshot) : null),
     [selectedItem, snapshot]
   );
   const heroSplash = useMemo(() => {
@@ -512,7 +532,7 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
                           key={it.id}
                           type="button"
                           className={`v6-shelf-item ${isSel ? 'selected' : ''}`}
-                          onClick={() => setSelectedItemId(it.id)}
+                          onClick={() => selectItem(it.id)}
                         >
                           <img
                             src={it.icon}
@@ -650,7 +670,7 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
                         title={`${it.name} (${COMPONENT_SHORT[rowId]} + ${COMPONENT_SHORT[colId]})`}
                         onMouseEnter={() => setHoveredCell({ r: rIdx, c: cIdx })}
                         onFocus={() => setHoveredCell({ r: rIdx, c: cIdx })}
-                        onClick={() => setSelectedItemId(it.id)}
+                        onClick={() => selectItem(it.id)}
                       >
                         <img src={it.icon} alt={it.name} loading="lazy" />
                       </button>
@@ -662,7 +682,7 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
             <div className="v6-num" style={{ marginTop: 12, fontSize: 11.5, color: 'var(--v6-muted)' }}>
               {hoveredItem
                 ? `${hoveredItem.name} · ${COMPONENT_SHORT[hoveredItem.recipe?.[0] ?? ''] ?? ''} + ${COMPONENT_SHORT[hoveredItem.recipe?.[1] ?? ''] ?? ''} · ${(hoveredItem.avgPlace ?? 4.1).toFixed(2)} AVG`
-                : `${selectedItem?.name ?? ''} · Hover any icon to focus row & column`}
+                : `${selectedItem?.name ?? ''} · Click any icon to inspect best holders & slam timing`}
             </div>
           </div>
 
@@ -696,7 +716,7 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
                     key={it.id}
                     type="button"
                     className={`v6-hairline-row ${isSel ? 'active' : ''}`}
-                    onClick={() => setSelectedItemId(it.id)}
+                    onClick={() => selectItem(it.id)}
                   >
                     <div className="v6-row" style={{ gap: 10, flexWrap: 'nowrap', minWidth: 0 }}>
                       <img src={it.icon} alt={it.name} style={{ width: 32, height: 32, borderRadius: 6, flex: 'none' }} />
@@ -746,7 +766,7 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
                 key={it.id}
                 className={`v6-hairline-row ${selectedItem?.id === it.id ? 'active' : ''}`}
                 style={{ padding: '11px 28px', cursor: 'pointer' }}
-                onClick={() => setSelectedItemId(it.id)}
+                onClick={() => selectItem(it.id)}
               >
                 <div className="v6-row" style={{ gap: 12, minWidth: 220, flex: 1 }}>
                   <span className={`v6-tier sm ${tier}`}>{tier}</span>
@@ -804,6 +824,142 @@ export function ItemMatrix({ snapshot, gameState, onOpenComp }: ItemMatrixProps)
             );
           })}
         </div>
+      )}
+
+      {/* Floating Click-to-Inspect Item Drawer (Visible even when scrolled down!) */}
+      {inspectorOpen && selectedItem && selectedCoaching && (
+        <aside className="v6-inspector" role="dialog" aria-label={`${selectedItem.name} item guide`}>
+          <div className="v6-between">
+            <div className="v6-row" style={{ gap: 12 }}>
+              <img
+                src={selectedItem.icon}
+                alt={selectedItem.name}
+                style={{ width: 42, height: 42, borderRadius: 8, border: '1.5px solid var(--v6-accent)' }}
+              />
+              <div>
+                <div className="v6-row" style={{ gap: 8 }}>
+                  <span className={`v6-tier sm ${selectedTier}`}>{selectedTier}</span>
+                  <strong className="v6-disp" style={{ fontSize: 18, color: '#fff' }}>
+                    {selectedItem.name}
+                  </strong>
+                  {typeof selectedItem.avgPlace === 'number' && (
+                    <span className="v6-num" style={{ fontSize: 12.5, fontWeight: 700, color: '#34d399' }}>
+                      {selectedItem.avgPlace.toFixed(2)} AVG
+                    </span>
+                  )}
+                  {selectedItem.recipe && selectedItem.recipe.length === 2 && (
+                    <span className="v6-row" style={{ gap: 4 }}>
+                      <img src={snapshot.items[selectedItem.recipe[0]]?.icon} alt="" style={{ width: 18, height: 18, borderRadius: 4 }} />
+                      <span style={{ fontSize: 10, color: 'var(--v6-muted)' }}>+</span>
+                      <img src={snapshot.items[selectedItem.recipe[1]]?.icon} alt="" style={{ width: 18, height: 18, borderRadius: 4 }} />
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--v6-muted)', marginTop: 2 }}>
+                  {selectedCoaching.roleFit} · {getEnrichedItemStat(selectedItem, snapshot.items)}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="v6-icon-btn"
+              onClick={() => setInspectorOpen(false)}
+              aria-label="Close item inspector"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className="v6-inspector-grid">
+            {/* Col 1: Who it's good on */}
+            <div>
+              <div className="v6-eyebrow" style={{ marginBottom: 8 }}>
+                Best Champions · Tap to Pin Comp
+              </div>
+              <div className="v6-row" style={{ gap: 12 }}>
+                {selectedInfo.holders.map(({ champion, comp }) => {
+                  const cost = champion.cost === 7 ? 7 : Math.min(5, Math.max(1, champion.cost));
+                  return (
+                    <button
+                      key={champion.id}
+                      type="button"
+                      onClick={() => {
+                        setInspectorOpen(false);
+                        onOpenComp?.(comp.id);
+                      }}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: 4,
+                        border: 'none',
+                        background: 'transparent',
+                        color: 'inherit',
+                        padding: 0,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <div className={`v6-unit-frame sm v6-cost-${cost}`}>
+                        <img src={champion.icon} alt={champion.name} />
+                      </div>
+                      <span style={{ fontSize: 11.5, fontWeight: 600, color: '#fff' }}>{champion.name}</span>
+                      <span style={{ fontSize: 10, color: 'var(--v6-muted)', maxWidth: 82, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {comp.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Col 2: When to slam */}
+            <div>
+              <div className="v6-eyebrow" style={{ marginBottom: 8 }}>
+                When to Slam
+              </div>
+              <div className="v6-coach-line">{selectedCoaching.whenToSlam}</div>
+            </div>
+
+            {/* Col 3: Best paired items & comps */}
+            <div>
+              <div className="v6-eyebrow" style={{ marginBottom: 8 }}>
+                Pairs Best With
+              </div>
+              {selectedCoaching.pairedItems.length > 0 ? (
+                <div className="v6-row" style={{ gap: 8, marginBottom: 10 }}>
+                  {selectedCoaching.pairedItems.map((pair) => (
+                    <button
+                      key={pair.id}
+                      type="button"
+                      className="v6-recipe-inline"
+                      onClick={() => selectItem(pair.id)}
+                      style={{ border: 'none', color: '#e2e8f0', fontSize: 11.5, cursor: 'pointer' }}
+                    >
+                      <img className="main" src={pair.icon} alt={pair.name} />
+                      <span>{pair.name}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ fontSize: 12, color: 'var(--v6-muted)', marginBottom: 10 }}>
+                  Flexible standalone slam on core carries or tanks.
+                </div>
+              )}
+              {selectedInfo.comps[0] && (
+                <button
+                  type="button"
+                  className="v6-btn v6-btn-primary"
+                  onClick={() => {
+                    setInspectorOpen(false);
+                    onOpenComp?.(selectedInfo.comps[0].id);
+                  }}
+                >
+                  Pin {selectedInfo.comps[0].name} →
+                </button>
+              )}
+            </div>
+          </div>
+        </aside>
       )}
     </div>
   );
