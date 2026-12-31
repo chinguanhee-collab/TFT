@@ -192,6 +192,18 @@ export function AcademyOverlayHud({
   const [notesByComp, setNotesByComp] = useState<Record<string, string>>({});
   const noteText = notesByComp[activeComp.id] ?? loadCompNote(activeComp.id);
 
+  // Sync native Android Top Ribbon mode toggle directly with collapsed 1-line pill
+  useEffect(() => {
+    const onRibbon = (e: Event) => {
+      const detail = (e as CustomEvent<{ ribbon?: boolean }>).detail;
+      if (typeof detail?.ribbon === 'boolean') {
+        setCollapsed(detail.ribbon);
+      }
+    };
+    window.addEventListener('hexveil:overlay-ribbon', onRibbon);
+    return () => window.removeEventListener('hexveil:overlay-ribbon', onRibbon);
+  }, []);
+
   // Smooth PC panel dragging
   useEffect(() => {
     if (mode !== 'pc-overlay') return;
@@ -432,26 +444,40 @@ export function AcademyOverlayHud({
 
   return (
     <div className={rootClass} style={{ ['--ta-alpha' as string]: opacityPreset.alpha }}>
-      {/* Collapsed 1-Line Combat Bar */}
+      {/* Collapsed 1-Line Combat Bar / Top Ribbon */}
       {collapsed ? (
         <div className={`hv-hud-panel ta-pill dock-${dockSide}`} role="region" aria-label="Collapsed HEXVEIL Overlay">
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
             <span className={`v6-tier sm ${activeComp.tier}`}>{activeComp.tier}</span>
             <span
               className="v6-disp"
               style={{
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: 700,
                 color: '#fff',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-                maxWidth: 160,
+                maxWidth: 112,
               }}
             >
               {activeComp.name}
             </span>
-            <span className="v6-num" style={{ fontSize: 11, color: '#34d399', fontWeight: 700 }}>
+            <span className="ta-pill-units" aria-hidden="true">
+              {activeComp.units.slice(0, 6).map((uid) => {
+                const ch = snapshot.champions[uid];
+                if (!ch) return null;
+                return (
+                  <img
+                    key={uid}
+                    src={ch.icon}
+                    alt=""
+                    className={ownedStarMap.has(uid) ? 'is-hit' : ''}
+                  />
+                );
+              })}
+            </span>
+            <span className="v6-num" style={{ fontSize: 10.5, color: '#34d399', fontWeight: 700 }}>
               {hitCount}/{activeComp.units.length}
             </span>
             <span className="ta-patch">{gameState.stage}</span>

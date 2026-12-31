@@ -834,3 +834,161 @@
     gap: 4px;
   }
 }
+
+/* ── Top Ribbon Compact Portraits ── */
+.ta-pill-units {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.ta-pill-units img {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+}
+
+.ta-pill-units img.is-hit {
+  border-color: #34d399;
+}
+
+/* ── Ultra-Slim Phone Floating Overlay (220px–280px wide — ~25% of landscape phone screen!) ── */
+.ta-root.is-phone-overlay .ta-head {
+  padding: 4px 7px;
+}
+
+.ta-root.is-phone-overlay .ta-brand-title {
+  font-size: 11px;
+}
+
+.ta-root.is-phone-overlay .ta-pill {
+  margin: 4px 6px;
+  width: calc(100% - 12px);
+  padding: 4px 8px;
+  gap: 6px;
+}
+
+@media (max-width: 295px) {
+  .ta-head {
+    padding: 4px 6px;
+  }
+
+  .ta-patch {
+    display: none;
+  }
+
+  .ta-tab {
+    height: 29px;
+    font-size: 10.5px;
+    gap: 0;
+  }
+
+  .ta-tab svg {
+    display: none;
+  }
+
+  .ta-tab[aria-selected='true']::after {
+    left: 6px;
+    right: 6px;
+  }
+
+  .ta-body {
+    padding: 6px 7px 9px;
+    gap: 7px;
+  }
+
+  .ta-comp-card {
+    padding: 6px 7px;
+    border-radius: 8px;
+  }
+
+  .ta-comp-title {
+    font-size: 12.5px;
+  }
+
+  .ta-comp-meta {
+    font-size: 9.5px;
+    gap: 4px;
+  }
+
+  .ta-stage-box {
+    padding: 4px 6px 4px 7px;
+    gap: 4px;
+  }
+
+  .ta-stage-pill {
+    font-size: 9.5px;
+    padding: 1px 5px;
+  }
+
+  .ta-stage-tip {
+    font-size: 10.5px;
+    line-height: 1.32;
+  }
+
+  .ta-roster-grid {
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 4px 3px;
+  }
+
+  .ta-unit-frame {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+  }
+
+  .ta-unit-items {
+    height: 11px;
+    margin-top: -5px;
+  }
+
+  .ta-unit-items img {
+    width: 11px;
+    height: 11px;
+  }
+
+  .ta-unit-name {
+    font-size: 8.5px;
+    max-width: 38px;
+  }
+
+  .ta-hex-wrap {
+    padding: 4px 2px;
+    gap: 2px;
+  }
+
+  .ta-hex-row {
+    gap: 2px;
+  }
+
+  .ta-comp-bench {
+    gap: 2.5px;
+  }
+
+  .ta-bench-qty {
+    min-width: 13px;
+    height: 13px;
+    font-size: 8.5px;
+    top: -4px;
+    right: -3px;
+  }
+
+  .ta-aug-card,
+  .ta-list-row {
+    padding: 5px 6px;
+  }
+
+  .ta-pin-btn {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+
+  .ta-foot {
+    padding: 5px 7px;
+    font-size: 9.5px;
+  }
+}
+

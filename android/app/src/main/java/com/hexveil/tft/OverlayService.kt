@@ -105,9 +105,10 @@ class OverlayService : Service() {
     private var webView: WebView? = null
     private var scanBadgeButton: TextView? = null
     private var ghostLockButton: TextView? = null
+    private var ribbonButton: TextView? = null
 
     private var isExpanded = false
-    private var isWideMode = false
+    private var panelMode = 0 // 0 = Ultra-Slim (~26% width), 1 = Top Ribbon (1-line), 2 = Wide
     private var isGhostLocked = false
     private val opacitySteps = floatArrayOf(1.0f, 0.86f, 0.68f)
     private var opacityIndex = 0
@@ -204,9 +205,9 @@ class OverlayService : Service() {
         val (screenW, screenH, densityDpi) = getRealScreenMetrics()
 
         bubbleParams?.let { params ->
-            val sizePx = dp(56)
+            val sizePx = dp(46)
             params.x = params.x.coerceIn(0, max(0, screenW - sizePx))
-            params.y = params.y.coerceIn(dp(12), max(dp(12), screenH - sizePx - dp(12)))
+            params.y = params.y.coerceIn(dp(10), max(dp(10), screenH - sizePx - dp(10)))
             safeUpdateViewLayout(bubbleView, params)
         }
 
@@ -358,11 +359,11 @@ class OverlayService : Service() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun createFloatingBubble() {
-        val bubbleSize = dp(56)
+        val bubbleSize = dp(46)
         val container = FrameLayout(this).apply {
             setBackgroundResource(R.drawable.bubble_bg)
             elevation = dp(8).toFloat()
-            setPadding(dp(4), dp(4), dp(4), dp(4))
+            setPadding(dp(3), dp(3), dp(3), dp(3))
         }
 
         val icon = ImageView(this).apply {
@@ -517,15 +518,14 @@ class OverlayService : Service() {
             }
         })
 
+        val ribbonBtn = createBarIconButton("▬") {
+            setPanelMode(if (panelMode == 1) 0 else 1)
+        }
+        ribbonButton = ribbonBtn
+        titleBar.addView(ribbonBtn)
+
         titleBar.addView(createBarIconButton("◱") {
-            isWideMode = !isWideMode
-            val (sw, sh, _) = getRealScreenMetrics()
-            panelParams?.let { p ->
-                applyPanelDimensions(p, sw, sh)
-                p.x = p.x.coerceIn(0, max(0, sw - p.width))
-                p.y = p.y.coerceIn(dp(8), max(dp(8), sh - p.height))
-                safeUpdateViewLayout(panelView, p)
-            }
+            setPanelMode(if (panelMode == 2) 0 else 2)
         })
 
         titleBar.addView(createBarIconButton("−") {
@@ -538,7 +538,7 @@ class OverlayService : Service() {
 
         root.addView(
             titleBar,
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(38))
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(30))
         )
 
         // Subtle Obsidian divider line
@@ -585,16 +585,16 @@ class OverlayService : Service() {
 
         val (screenW, screenH, _) = getRealScreenMetrics()
         val params = WindowManager.LayoutParams(
-            dp(360),
-            dp(460),
+            dp(240),
+            dp(280),
             overlayWindowType(),
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = dp(12)
-            y = dp(18)
+            x = dp(8)
+            y = dp(8)
         }
         applyPanelDimensions(params, screenW, screenH)
 
@@ -634,6 +634,25 @@ class OverlayService : Service() {
         updateScanButtonAppearance()
     }
 
+    private fun setPanelMode(nextMode: Int) {
+        panelMode = nextMode
+        ribbonButton?.text = if (panelMode == 1) "▤" else "▬"
+        val (sw, sh, _) = getRealScreenMetrics()
+        panelParams?.let { p ->
+            applyPanelDimensions(p, sw, sh)
+            p.x = p.x.coerceIn(0, max(0, sw - p.width))
+            p.y = p.y.coerceIn(dp(6), max(dp(6), sh - p.height))
+            safeUpdateViewLayout(panelView, p)
+        }
+        val isRibbon = panelMode == 1
+        mainHandler.post {
+            webView?.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('hexveil:overlay-ribbon',{detail:{ribbon:$isRibbon}}));",
+                null
+            )
+        }
+    }
+
     private fun applyPanelDimensions(
         params: WindowManager.LayoutParams,
         screenW: Int,
@@ -642,22 +661,36 @@ class OverlayService : Service() {
         val isLandscape = screenW > screenH
         val shortestDp = min(screenW, screenH) / resources.displayMetrics.density
         val isTablet = shortestDp >= 600f
+
+        // Mode 1: Ultra-thin 1-line Top Ribbon (<9% screen area — leaves 91%+ of TFT open!)
+        if (panelMode == 1) {
+            val targetW = if (isLandscape) (screenW * 0.44f).roundToInt() else (screenW * 0.88f).roundToInt()
+            params.width = targetW.coerceIn(dp(260), min(dp(420), screenW - dp(16)))
+            params.height = dp(76)
+            return
+        }
+
+        val isWide = panelMode == 2
         if (isLandscape) {
-            val fracW = if (isTablet) (if (isWideMode) 0.48f else 0.36f) else (if (isWideMode) 0.54f else 0.42f)
-            val fracH = if (isWideMode) 0.92f else 0.86f
-            val maxW = if (isTablet) (if (isWideMode) dp(680) else dp(520)) else (screenW - dp(16))
+            // Phone Slim (default): ~27% width & clears bottom 82dp TFT shop bar completely!
+            val fracW = if (isTablet) (if (isWide) 0.42f else 0.30f) else (if (isWide) 0.38f else 0.27f)
+            val fracH = if (isTablet) (if (isWide) 0.86f else 0.78f) else (if (isWide) 0.80f else 0.72f)
+            val minW = if (isTablet) dp(290) else dp(224)
+            val maxW = if (isTablet) (if (isWide) dp(540) else dp(400)) else (if (isWide) dp(350) else dp(264))
+            val shopClear = if (!isTablet && !isWide) dp(82) else dp(16)
             val targetW = (screenW * fracW).roundToInt()
             val targetH = (screenH * fracH).roundToInt()
-            params.width = targetW.coerceIn(dp(300), min(maxW, screenW - dp(16)))
-            params.height = targetH.coerceIn(dp(260), screenH - dp(12))
+            params.width = targetW.coerceIn(minW, min(maxW, screenW - dp(16)))
+            params.height = targetH.coerceIn(dp(210), max(dp(210), screenH - shopClear))
         } else {
-            val fracW = if (isTablet) (if (isWideMode) 0.78f else 0.62f) else (if (isWideMode) 0.95f else 0.88f)
-            val fracH = if (isWideMode) 0.76f else 0.58f
-            val maxW = if (isTablet) (if (isWideMode) dp(640) else dp(480)) else (screenW - dp(12))
+            // Portrait: compact top drawer leaving lower 60% of screen clear
+            val fracW = if (isTablet) (if (isWide) 0.68f else 0.54f) else (if (isWide) 0.90f else 0.82f)
+            val fracH = if (isWide) 0.62f else 0.40f
+            val maxW = if (isTablet) (if (isWide) dp(560) else dp(440)) else (screenW - dp(16))
             val targetW = (screenW * fracW).roundToInt()
             val targetH = (screenH * fracH).roundToInt()
-            params.width = targetW.coerceIn(dp(280), min(maxW, screenW - dp(12)))
-            params.height = targetH.coerceIn(dp(320), screenH - dp(24))
+            params.width = targetW.coerceIn(dp(240), min(maxW, screenW - dp(16)))
+            params.height = targetH.coerceIn(dp(240), screenH - dp(24))
         }
     }
 
@@ -674,16 +707,16 @@ class OverlayService : Service() {
         return TextView(this).apply {
             text = label
             setTextColor(Color.parseColor(textHex))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             background = bg
-            setPadding(dp(10), dp(4), dp(10), dp(4))
+            setPadding(dp(7), dp(2), dp(7), dp(2))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                dp(26)
+                dp(22)
             ).apply {
-                marginEnd = dp(6)
+                marginEnd = dp(3)
             }
             setOnClickListener { onClick() }
         }
@@ -691,19 +724,19 @@ class OverlayService : Service() {
 
     private fun createBarIconButton(symbol: String, onClick: () -> Unit): TextView {
         val bg = GradientDrawable().apply {
-            cornerRadius = dp(8).toFloat()
+            cornerRadius = dp(6).toFloat()
             setColor(Color.parseColor("#18132B"))
             setStroke(1, Color.parseColor("#38A78BFA"))
         }
         return TextView(this).apply {
             text = symbol
             setTextColor(Color.parseColor("#E2E8F0"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             background = bg
-            layoutParams = LinearLayout.LayoutParams(dp(26), dp(26)).apply {
-                marginStart = dp(4)
+            layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply {
+                marginStart = dp(3)
             }
             setOnClickListener { onClick() }
         }
