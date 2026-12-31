@@ -24,7 +24,7 @@ import { evaluateSituation } from './engine/advisorEngine';
 import { scanGameFrame } from './engine/visionScanner';
 import { upsertRoundSnapshot } from './engine/matchAnalyzer';
 import { loadMatchHistory, saveMatchHistory } from './services/matchHistoryService';
-import { LiveOverlayHud } from './components/LiveOverlayHud';
+import { AcademyOverlayHud } from './components/AcademyOverlayHud';
 import { LiveCompanionV6 } from './components/LiveCompanionV6';
 import { CompsTierList } from './components/CompsTierList';
 import { MatchHistoryPanel } from './components/MatchHistoryPanel';
@@ -137,10 +137,13 @@ export default function App() {
     visible: false,
     hardLocked: false,
   });
-  const isAndroidOverlay = useMemo(() => {
+  const isMobileOverlayMode = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get('mode') === 'mobile-overlay' || Boolean((window as any).hexveilAndroid);
+    return params.get('mode') === 'mobile-overlay';
   }, []);
+  const isAndroidOverlay = useMemo(() => {
+    return isMobileOverlayMode || Boolean((window as any).hexveilAndroid);
+  }, [isMobileOverlayMode]);
 
   const activeDesign = useMemo(
     () => DESIGN_OPTIONS.find((opt) => opt.id === design) ?? DESIGN_OPTIONS[0],
@@ -456,11 +459,6 @@ export default function App() {
     setScannerOpen(true);
   }, []);
 
-  const handleStopStream = useCallback(() => {
-    activeStream?.getTracks().forEach((t) => t.stop());
-    setActiveStream(null);
-  }, [activeStream]);
-
   const advice = useMemo(() => evaluateSituation(gameState, snapshot), [gameState, snapshot]);
 
   const handlePinComp = (compId: string | null) => {
@@ -519,28 +517,27 @@ export default function App() {
     { id: 'history', label: 'Matches', shortLabel: 'Log', icon: History },
   ];
 
-  // Transparent PC In-Game Overlay window keeps the proven compact HUD shell
-  if (isElectronOverlay) {
+  // Unified TFTAcademy-style In-Game Overlay for BOTH PC (Electron transparent HUD) & Phone/Tablet (Android floating overlay)
+  if (isElectronOverlay || isMobileOverlayMode) {
     return (
-      <div className="hv-app is-overlay" data-design={design}>
-        <main className="hv-main overlay-stage">
-          <LiveOverlayHud
-            snapshot={snapshot}
-            gameState={gameState}
-            advice={advice}
-            onUpdateState={handleUpdateGameState}
-            onOpenScanner={handleOpenScanner}
-            onFinishMatch={() => {
-              setPostMatchAuto(false);
-              setPostMatchOpen(true);
-            }}
-            recordedStagesCount={recordedRounds.length}
-            activeStream={activeStream}
-            onStopStream={handleStopStream}
-            isElectronOverlay
-            overlayHardLocked={pcOverlayStatus.hardLocked}
-          />
-        </main>
+      <div
+        className={isElectronOverlay ? 'hv-app is-overlay' : 'hv-app is-mobile-overlay'}
+        data-design={design}
+      >
+        <AcademyOverlayHud
+          snapshot={snapshot}
+          gameState={gameState}
+          advice={advice}
+          onUpdateState={handleUpdateGameState}
+          onOpenScanner={handleOpenScanner}
+          onFinishMatch={() => {
+            setPostMatchAuto(false);
+            setPostMatchOpen(true);
+          }}
+          recordedStagesCount={recordedRounds.length}
+          mode={isElectronOverlay ? 'pc-overlay' : 'phone-overlay'}
+          overlayHardLocked={pcOverlayStatus.hardLocked}
+        />
         <LiveScannerModal
           open={scannerOpen}
           onClose={() => setScannerOpen(false)}

@@ -1,8 +1,8 @@
 {
   "name": "hexveil",
   "private": true,
-  "version": "2.0.0",
-  "description": "HEXVEIL — Competitive TFT Set 19 Tier Lists, In-Game Overlay & PC/Phone/Tablet Companion",
+  "version": "2.1.0",
+  "description": "HEXVEIL — TFTAcademy-Style Set 19 In-Game Overlay & PC/Phone/Tablet Companion",
   "author": "HEXVEIL",
   "type": "module",
   "main": "dist-electron/main.js",

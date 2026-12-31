@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/app.css';
 import './styles/v6.css';
+import './styles/academy-overlay.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

@@ -1,0 +1,836 @@
+/* ============================================================================
+   HEXVEIL — TFTAcademy-Style Unified In-Game Overlay (PC + Phone + Tablet)
+   Matches Obsidian Pro / Blitz Rail / MetaTFT Stream themes cleanly.
+   Empty backdrop pixels pass clicks directly to TFT in Electron PC overlay.
+   ============================================================================ */
+
+.ta-root {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  color: var(--v6-text, #f5f3ff);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  user-select: none;
+  overflow: hidden;
+}
+
+.ta-root.is-phone-overlay {
+  pointer-events: auto;
+  background: var(--v6-bg, #07060d);
+  display: flex;
+  flex-direction: column;
+}
+
+.ta-root.is-inline-preview {
+  height: auto;
+  min-height: 680px;
+  pointer-events: auto;
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.14), transparent 60%),
+    var(--v6-bg, #07060d);
+}
+
+/* ── Main Floating Overlay Card (TFTAcademy Right/Left Dockable HUD) ── */
+.ta-panel {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: 376px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 28px);
+  border-radius: 14px;
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  background: rgba(10, 8, 20, var(--ta-alpha, 0.94));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  overflow: hidden;
+  transition: opacity 150ms ease, width 150ms ease;
+}
+
+[data-design='blitz'] .ta-panel {
+  border-color: rgba(239, 68, 68, 0.28);
+  background: rgba(11, 15, 24, var(--ta-alpha, 0.94));
+}
+
+[data-design='metatft'] .ta-panel {
+  border-color: rgba(20, 184, 166, 0.26);
+  background: rgba(10, 14, 20, var(--ta-alpha, 0.94));
+}
+
+/* PC Floating Positioning */
+.ta-root.is-pc-overlay .ta-panel {
+  position: fixed;
+  top: 14px;
+  z-index: 40;
+}
+
+.ta-root.is-pc-overlay .ta-panel.dock-right {
+  right: 14px;
+}
+
+.ta-root.is-pc-overlay .ta-panel.dock-left {
+  left: 14px;
+}
+
+.ta-root.is-pc-overlay .ta-panel.is-dragged {
+  right: auto;
+  bottom: auto;
+}
+
+/* Phone / Android Floating Overlay Mode: Fills the native floating panel cleanly edge-to-edge */
+.ta-root.is-phone-overlay .ta-panel {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background: var(--v6-bg, #07060d);
+}
+
+.ta-root.is-inline-preview .ta-panel {
+  width: min(420px, 100%);
+  max-height: 780px;
+}
+
+.ta-panel.is-click-locked {
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+/* ── Collapsed 1-Row Top Pill (TFTAcademy Minimal Combat Bar) ── */
+.ta-pill {
+  pointer-events: auto;
+  position: fixed;
+  top: 12px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(167, 139, 250, 0.34);
+  background: rgba(11, 9, 22, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+  max-width: calc(100vw - 24px);
+}
+
+.ta-pill.dock-right {
+  right: 14px;
+}
+
+.ta-pill.dock-left {
+  left: 14px;
+}
+
+.ta-root.is-phone-overlay .ta-pill {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  margin: 8px;
+  width: calc(100% - 16px);
+  justify-content: space-between;
+}
+
+.ta-root.is-inline-preview .ta-pill {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+}
+
+/* ── Panel Header (Slim Draggable Titlebar) ── */
+.ta-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.07));
+  background: rgba(255, 255, 255, 0.025);
+  flex: none;
+}
+
+.ta-head.is-draggable {
+  cursor: grab;
+}
+
+.ta-head.is-draggable:active {
+  cursor: grabbing;
+}
+
+.ta-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ta-brand img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex: none;
+}
+
+.ta-brand-title {
+  font-family: var(--v6-font-display, 'Space Grotesk', sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+}
+
+.ta-patch {
+  font-family: var(--v6-font-num, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--v6-accent-bg, rgba(124, 58, 237, 0.24));
+  color: var(--v6-accent-text, #ddd6fe);
+}
+
+.ta-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.ta-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--v6-muted, #9b95b5);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.ta-tool-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.ta-tool-btn.is-active,
+.ta-tool-btn[aria-pressed='true'] {
+  color: #ffffff;
+  border-color: var(--v6-accent, #a78bfa);
+  background: var(--v6-accent-bg, rgba(124, 58, 237, 0.22));
+}
+
+.ta-tool-btn.is-scan {
+  background: var(--v6-accent-strong, #7c3aed);
+  color: #ffffff;
+  padding: 0 8px;
+}
+
+.ta-tool-btn.is-scan:hover {
+  filter: brightness(1.1);
+}
+
+/* ── 4 TFTAcademy Overlay Tabs (Plan · Items · Augs · Comps) ── */
+.ta-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.07));
+  background: rgba(0, 0, 0, 0.2);
+  flex: none;
+}
+
+.ta-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--v6-muted, #9b95b5);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.ta-tab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ta-tab[aria-selected='true'] {
+  color: #ffffff;
+}
+
+.ta-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--v6-accent, #a78bfa);
+}
+
+/* ── Scrollable Overlay Body ── */
+.ta-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.25) transparent;
+}
+
+.ta-body > * {
+  flex-shrink: 0;
+}
+
+/* ── Comp Header Strip (Pinned Comp + Hit Count + Quick Swap) ── */
+.ta-comp-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--v6-line, rgba(167, 139, 250, 0.16));
+  padding: 10px 11px;
+  background: rgba(18, 14, 34, 0.72);
+}
+
+.ta-comp-splash {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 75% 22%;
+  opacity: 0.28;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.9) 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.9) 100%);
+}
+
+.ta-comp-fg {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ta-comp-title {
+  margin: 0;
+  font-family: var(--v6-font-display, 'Space Grotesk', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.ta-comp-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--v6-muted, #9b95b5);
+  flex-wrap: wrap;
+}
+
+/* ── Stage-by-Stage Leveling & Roll Reminder Strip (TFTAcademy Core UX) ── */
+.ta-stage-box {
+  border-left: 2px solid var(--v6-accent, #a78bfa);
+  padding: 6px 8px 6px 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 0 8px 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ta-stage-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.ta-stage-pill {
+  font-family: var(--v6-font-num, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.08));
+  background: transparent;
+  color: var(--v6-muted, #9b95b5);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ta-stage-pill[aria-pressed='true'] {
+  color: #ffffff;
+  border-color: var(--v6-accent, #a78bfa);
+  background: var(--v6-accent-bg, rgba(124, 58, 237, 0.24));
+}
+
+.ta-stage-tip {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #e2e8f0;
+}
+
+.ta-stage-tip strong {
+  color: #34d399;
+}
+
+/* ── Section Eyebrow Row ── */
+.ta-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ta-eyebrow {
+  font-family: var(--v6-font-num, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--v6-muted, #9b95b5);
+}
+
+/* ── Interactive Team Planner Unit Grid (Tap to Mark Owned / 2★ / 3★) ── */
+.ta-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 7px 5px;
+}
+
+.ta-unit-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 2px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ta-unit-frame {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #52525b;
+  background: #0d1018;
+  transition: transform 110ms ease, box-shadow 110ms ease, opacity 110ms ease;
+}
+
+.ta-unit-btn:active .ta-unit-frame {
+  transform: scale(0.95);
+}
+
+.ta-unit-frame.is-owned {
+  box-shadow: 0 0 0 2px #34d399;
+}
+
+.ta-unit-frame.is-unowned {
+  opacity: 0.72;
+}
+
+.ta-unit-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ta-unit-check {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(5, 46, 22, 0.92);
+  color: #34d399;
+  font-family: var(--v6-font-num, ui-monospace, monospace);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 13px;
+}
+
+.ta-unit-stars {
+  height: 10px;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #fbbf24;
+  line-height: 10px;
+}
+
+.ta-unit-items {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-top: -6px;
+  position: relative;
+  z-index: 2;
+}
+
+.ta-unit-items img {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid #07060d;
+  object-fit: cover;
+}
+
+.ta-unit-name {
+  font-size: 10px;
+  color: #cbd5e1;
+  max-width: 56px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Compact 4×7 Mini Hex Positioning Grid ── */
+.ta-hex-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.06));
+}
+
+.ta-hex-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.ta-hex-row.is-odd {
+  padding-left: 6.5%;
+}
+
+.ta-hex-cell {
+  position: relative;
+  aspect-ratio: 1 / 1.06;
+  clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+  background: var(--v6-hex-empty, rgba(167, 139, 250, 0.1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+
+.ta-hex-cell.is-filled {
+  background: rgba(148, 163, 184, 0.5);
+  cursor: pointer;
+}
+
+.ta-hex-cell.is-carry {
+  background: #fbbf24;
+}
+
+.ta-hex-cell.is-tank {
+  background: #38bdf8;
+}
+
+.ta-hex-cell.is-owned {
+  background: #34d399;
+}
+
+.ta-hex-cell img {
+  width: 88%;
+  height: 88%;
+  object-fit: cover;
+  clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+}
+
+/* ── Trait Chips & Personal Round Note ── */
+.ta-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ta-trait-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.07));
+  color: #e2e8f0;
+}
+
+.ta-note-input {
+  width: 100%;
+  border: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.08));
+  background: rgba(255, 255, 255, 0.03);
+  color: #f8fafc;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 12px;
+  outline: none;
+}
+
+.ta-note-input:focus {
+  border-color: var(--v6-accent, #a78bfa);
+}
+
+/* ── Items Tab (Component Tap Strip + Ready Slams + Quick Lookup) ── */
+.ta-comp-bench {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ta-bench-btn {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 7px;
+  border: 1.5px solid var(--v6-line-soft, rgba(255, 255, 255, 0.1));
+  background: #0d1018;
+  padding: 0;
+  overflow: visible;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ta-bench-btn.has-qty {
+  border-color: var(--v6-accent, #a78bfa);
+}
+
+.ta-bench-btn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: cover;
+  opacity: 0.52;
+}
+
+.ta-bench-btn.has-qty img {
+  opacity: 1;
+}
+
+.ta-bench-qty {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 99px;
+  background: var(--v6-accent-strong, #7c3aed);
+  color: #ffffff;
+  font-family: var(--v6-font-num, ui-monospace, monospace);
+  font-size: 9.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ta-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.06));
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.ta-list-row.is-ready {
+  border-left: 2.5px solid #34d399;
+}
+
+.ta-tag {
+  font-family: var(--v6-font-num, ui-monospace, monospace);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.ta-tag.bis {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
+
+.ta-tag.flex {
+  background: var(--v6-accent-bg, rgba(124, 58, 237, 0.2));
+  color: var(--v6-accent-text, #ddd6fe);
+}
+
+/* ── Search Input & Filter Pills inside Overlay ── */
+.ta-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--v6-line, rgba(167, 139, 250, 0.16));
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ta-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 12.5px;
+}
+
+.ta-search input::placeholder {
+  color: var(--v6-muted, #9b95b5);
+}
+
+/* ── Augment & Comp Cards inside Overlay ── */
+.ta-aug-card {
+  border-radius: 9px;
+  border: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.07));
+  background: rgba(255, 255, 255, 0.025);
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ta-aug-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ta-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--v6-accent, #a78bfa);
+  background: var(--v6-accent-bg, rgba(124, 58, 237, 0.22));
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  touch-action: manipulation;
+}
+
+.ta-pin-btn:hover {
+  filter: brightness(1.12);
+}
+
+.ta-pin-btn.is-pinned {
+  border-color: #34d399;
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
+
+/* ── PC Bottom-Left Floating Shop Odds & Econ Bar (Toggleable) ── */
+.ta-odds-dock {
+  pointer-events: auto;
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--v6-line, rgba(167, 139, 250, 0.2));
+  background: rgba(10, 8, 20, var(--ta-alpha, 0.92));
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+  font-size: 11.5px;
+}
+
+.ta-odds-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--v6-font-num, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ta-lvl-step {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.1));
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Footer Action Strip inside Overlay ── */
+.ta-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--v6-line-soft, rgba(255, 255, 255, 0.07));
+  background: rgba(0, 0, 0, 0.24);
+  font-size: 11px;
+  color: var(--v6-muted, #9b95b5);
+}
+
+@media (max-width: 480px) {
+  .ta-roster-grid {
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  }
+
+  .ta-comp-bench {
+    gap: 4px;
+  }
+}

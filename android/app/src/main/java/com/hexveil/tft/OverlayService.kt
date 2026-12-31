@@ -104,9 +104,11 @@ class OverlayService : Service() {
     private var panelParams: WindowManager.LayoutParams? = null
     private var webView: WebView? = null
     private var scanBadgeButton: TextView? = null
+    private var ghostLockButton: TextView? = null
 
     private var isExpanded = false
     private var isWideMode = false
+    private var isGhostLocked = false
     private val opacitySteps = floatArrayOf(1.0f, 0.86f, 0.68f)
     private var opacityIndex = 0
 
@@ -428,7 +430,11 @@ class OverlayService : Service() {
 
                 MotionEvent.ACTION_UP -> {
                     if (!moved) {
-                        setExpanded(true)
+                        if (isGhostLocked) {
+                            setGhostLocked(false)
+                        } else {
+                            setExpanded(true)
+                        }
                     }
                     true
                 }
@@ -457,11 +463,11 @@ class OverlayService : Service() {
             }
         }
 
-        // Compact draggable Cobalt Bento native title bar
+        // Compact draggable Obsidian Pro native title bar
         val titleBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Color.parseColor("#0B1322"))
+            setBackgroundColor(Color.parseColor("#0B0916"))
             setPadding(dp(10), dp(4), dp(8), dp(4))
         }
 
@@ -482,7 +488,7 @@ class OverlayService : Service() {
 
         val titleText = TextView(this).apply {
             text = "HEXVEIL"
-            setTextColor(Color.parseColor("#F1F5F9"))
+            setTextColor(Color.parseColor("#F5F3FF"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
             typeface = Typeface.DEFAULT_BOLD
             letterSpacing = 0.08f
@@ -492,15 +498,23 @@ class OverlayService : Service() {
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
 
-        val scanBtn = createBarPillButton("Scan", "#0EA5E9", "#041320") {
+        val scanBtn = createBarPillButton("Scan", "#7C3AED", "#FFFFFF") {
             performScreenScan()
         }
         scanBadgeButton = scanBtn
         titleBar.addView(scanBtn)
 
+        val lockBtn = createBarIconButton("🔓") {
+            setGhostLocked(!isGhostLocked)
+        }
+        ghostLockButton = lockBtn
+        titleBar.addView(lockBtn)
+
         titleBar.addView(createBarIconButton("◐") {
             opacityIndex = (opacityIndex + 1) % opacitySteps.size
-            panelView?.alpha = opacitySteps[opacityIndex]
+            if (!isGhostLocked) {
+                panelView?.alpha = opacitySteps[opacityIndex]
+            }
         })
 
         titleBar.addView(createBarIconButton("◱") {
@@ -527,15 +541,15 @@ class OverlayService : Service() {
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(38))
         )
 
-        // Subtle divider line
+        // Subtle Obsidian divider line
         val divider = View(this).apply {
-            setBackgroundColor(Color.parseColor("#2438BDF8"))
+            setBackgroundColor(Color.parseColor("#2EA78BFA"))
         }
         root.addView(divider, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1))
 
-        // Embedded Cobalt Bento HEXVEIL WebView
+        // Embedded TFTAcademy-style HEXVEIL WebView
         val wv = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#060A12"))
+            setBackgroundColor(Color.parseColor("#07060D"))
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
@@ -678,27 +692,54 @@ class OverlayService : Service() {
     private fun createBarIconButton(symbol: String, onClick: () -> Unit): TextView {
         val bg = GradientDrawable().apply {
             cornerRadius = dp(8).toFloat()
-            setColor(Color.parseColor("#162338"))
-            setStroke(1, Color.parseColor("#2A38BDF8"))
+            setColor(Color.parseColor("#18132B"))
+            setStroke(1, Color.parseColor("#38A78BFA"))
         }
         return TextView(this).apply {
             text = symbol
             setTextColor(Color.parseColor("#E2E8F0"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             background = bg
-            layoutParams = LinearLayout.LayoutParams(dp(28), dp(26)).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(26), dp(26)).apply {
                 marginStart = dp(4)
             }
             setOnClickListener { onClick() }
         }
     }
 
+    private fun setGhostLocked(locked: Boolean) {
+        isGhostLocked = locked
+        ghostLockButton?.text = if (locked) "🔒" else "🔓"
+        panelParams?.let { p ->
+            if (locked) {
+                p.flags = p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                panelView?.alpha = 0.62f
+                // Keep floating bubble touchable so one tap unlocks Ghost click-through
+                bubbleView?.visibility = View.VISIBLE
+                Toast.makeText(
+                    this,
+                    "Ghost Mode ON — touches pass through to TFT. Tap bubble to unlock.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                p.flags = p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+                panelView?.alpha = opacitySteps[opacityIndex]
+                if (isExpanded) {
+                    bubbleView?.visibility = View.GONE
+                }
+            }
+            safeUpdateViewLayout(panelView, p)
+        }
+    }
+
     private fun setExpanded(expanded: Boolean) {
         isExpanded = expanded
         if (expanded) {
-            bubbleView?.visibility = View.GONE
+            if (!isGhostLocked) {
+                bubbleView?.visibility = View.GONE
+            }
             panelView?.visibility = View.VISIBLE
             val (sw, sh, _) = getRealScreenMetrics()
             panelParams?.let { p ->
@@ -708,6 +749,15 @@ class OverlayService : Service() {
                 safeUpdateViewLayout(panelView, p)
             }
         } else {
+            if (isGhostLocked) {
+                isGhostLocked = false
+                ghostLockButton?.text = "🔓"
+                panelParams?.let { p ->
+                    p.flags = p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+                    panelView?.alpha = opacitySteps[opacityIndex]
+                    safeUpdateViewLayout(panelView, p)
+                }
+            }
             panelView?.visibility = View.GONE
             bubbleView?.visibility = View.VISIBLE
         }
@@ -718,9 +768,9 @@ class OverlayService : Service() {
         scanBadgeButton?.apply {
             text = if (armed) "● Scan" else "Scan"
             (background as? GradientDrawable)?.setColor(
-                Color.parseColor(if (armed) "#38BDF8" else "#1E293B")
+                Color.parseColor(if (armed) "#7C3AED" else "#1D1633")
             )
-            setTextColor(Color.parseColor(if (armed) "#041320" else "#BAE6FD"))
+            setTextColor(Color.parseColor(if (armed) "#FFFFFF" else "#DDD6FE"))
         }
     }
 

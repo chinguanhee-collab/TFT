@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
-import { ArrowLeftRight, ScanEye, Flag, ChevronDown, X } from 'lucide-react';
+import { ArrowLeftRight, ScanEye, Flag, ChevronDown } from 'lucide-react';
 import type { LiveGameState, MetaComp, SetSnapshot, SituationalAdvice, TftItem } from '../types/tft';
 import { BASE_COMPONENTS, COMPONENT_SHORT } from '../data/set19-rules';
 import { getCompSplashUrl } from '../utils/v6Helpers';
+import { AcademyOverlayHud } from './AcademyOverlayHud';
 
 interface LiveCompanionV6Props {
   snapshot: SetSnapshot;
@@ -218,6 +219,22 @@ export function LiveCompanionV6({
 
   const hitCount = activeComp.units.filter((u) => ownedStarMap.has(u)).length;
 
+  if (showHud) {
+    return (
+      <AcademyOverlayHud
+        snapshot={snapshot}
+        gameState={gameState}
+        advice={advice}
+        onUpdateState={onUpdateState}
+        onOpenScanner={onOpenScanner}
+        onFinishMatch={onFinishMatch}
+        recordedStagesCount={recordedStagesCount}
+        mode="inline-preview"
+        onExitInlinePreview={() => setShowHud(false)}
+      />
+    );
+  }
+
   return (
     <div>
       {/* Compact Splash Hero */}
@@ -250,8 +267,8 @@ export function LiveCompanionV6({
           </div>
 
           <div className="v6-row" style={{ gap: 8 }}>
-            <button type="button" className="v6-pill" aria-pressed={showHud} onClick={() => setShowHud((v) => !v)}>
-              {showHud ? '● Overlay HUD' : '○ Overlay HUD'}
+            <button type="button" className="v6-btn v6-btn-primary" onClick={() => setShowHud(true)}>
+              Overlay HUD
             </button>
             <button type="button" className="v6-btn" onClick={onOpenScanner}>
               <ScanEye size={13} />
@@ -309,68 +326,6 @@ export function LiveCompanionV6({
           <span style={{ color: '#cbd5e1' }}>{activeComp.top4Rate}% TOP 4</span>
         </div>
       </div>
-
-      {/* Progressive Disclosure: Compact Translucent Overlay HUD Preview (OFF by default) */}
-      {showHud && (
-        <div
-          className="v6-toolbar"
-          style={{
-            background: 'rgba(9, 10, 18, 0.85)',
-            borderBottom: '1px solid var(--v6-line)',
-            padding: '8px 28px',
-          }}
-        >
-          <div className="v6-row" style={{ gap: 10 }}>
-            <span className={`v6-tier sm ${activeComp.tier}`}>{activeComp.tier}</span>
-            <span className="v6-num" style={{ fontSize: 11.5, color: '#e2e8f0' }}>
-              {gameState.stage} · {advice.econ.action}
-            </span>
-          </div>
-          <div className="v6-row" style={{ gap: 6 }}>
-            {activeComp.units.map((uId) => {
-              const ch = snapshot.champions[uId];
-              if (!ch) return null;
-              const star = ownedStarMap.get(uId) ?? 0;
-              return (
-                <img
-                  key={uId}
-                  src={ch.icon}
-                  alt={ch.name}
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 6,
-                    border: star > 0 ? '1.5px solid #fbbf24' : '1px solid var(--v6-line)',
-                    opacity: star > 0 ? 1 : 0.55,
-                  }}
-                />
-              );
-            })}
-          </div>
-          <div className="v6-row" style={{ gap: 8 }}>
-            {readySlams.slice(0, 2).map((s) => (
-              <span key={s.item.id} className="v6-row" style={{ gap: 4 }}>
-                <img src={s.item.icon} alt={s.item.name} style={{ width: 22, height: 22, borderRadius: 5 }} />
-                <span style={{ fontSize: 10, color: 'var(--v6-muted)' }}>→</span>
-                <img
-                  src={snapshot.champions[s.holderId]?.icon}
-                  alt=""
-                  style={{ width: 22, height: 22, borderRadius: 5 }}
-                />
-              </span>
-            ))}
-            <button
-              type="button"
-              className="v6-icon-btn"
-              style={{ width: 26, height: 26 }}
-              onClick={() => setShowHud(false)}
-              aria-label="Close overlay HUD preview"
-            >
-              <X size={14} />
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Frameless 2-Column Workspace */}
       <div className="v6-live-split">

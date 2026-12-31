@@ -64,6 +64,7 @@ jobs:
 
   build-macos:
     runs-on: macos-latest
+    timeout-minutes: 35
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
